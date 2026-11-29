@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { DraggablePanel } from "../../ui/DraggablePanel";
 import type { Theme, ThemeName } from "../../theme";
 import { LANGUAGES, t, type LanguageCode } from "./i18n";
+import { THEME_LABELS, THEME_NAMES } from "../../theme";
 
 export type MenuId = "palette" | "export" | "algorithm" | "game" | "feedback";
 
@@ -25,7 +26,7 @@ type MainMenuProps = {
   language: LanguageCode;
   onLanguageChange: (lang: LanguageCode) => void;
   themeName: ThemeName;
-  onToggleTheme: () => void;
+  onThemeChange: (name: ThemeName) => void;
 };
 
 export function MainMenu({
@@ -35,12 +36,12 @@ export function MainMenu({
   language,
   onLanguageChange,
   themeName,
-  onToggleTheme,
+  onThemeChange,
 }: MainMenuProps) {
   const buttonStyle = (active: boolean): CSSProperties => ({
     padding: "6px 10px",
     border: `1px solid ${theme.buttonBorder}`,
-    borderRadius: 4,
+    borderRadius: theme.buttonRadius,
     background: active ? theme.selection : theme.buttonBg,
     color: active ? "#ffffff" : theme.buttonText,
     cursor: "pointer",
@@ -51,7 +52,7 @@ export function MainMenu({
   const selectStyle: CSSProperties = {
     padding: "4px 6px",
     border: `1px solid ${theme.buttonBorder}`,
-    borderRadius: 4,
+    borderRadius: theme.buttonRadius,
     background: theme.inputBg,
     color: theme.inputText,
     cursor: "pointer",
@@ -70,14 +71,28 @@ export function MainMenu({
         style={{ display: "flex", flexDirection: "column", gap: 4 }}
       >
         <div
-          data-testid="main-menu-theme"
-          onPointerDown={(e) => {
-            e.preventDefault();
-            onToggleTheme();
-          }}
-          style={{ ...buttonStyle(false), fontWeight: 600 }}
+          data-testid="main-menu-theme-row"
+          style={{ display: "flex", alignItems: "center", gap: 6 }}
         >
-          {themeName === "dark" ? "☀️ Light" : "🌙 Dark"}
+          <label
+            htmlFor="main-menu-theme"
+            style={{ fontSize: 13, color: theme.buttonText }}
+          >
+            Theme
+          </label>
+          <select
+            id="main-menu-theme"
+            data-testid="main-menu-theme"
+            value={themeName}
+            onChange={(e) => onThemeChange(e.target.value as ThemeName)}
+            style={selectStyle}
+          >
+            {THEME_NAMES.map((name) => (
+              <option key={name} value={name}>
+                {THEME_LABELS[name]}
+              </option>
+            ))}
+          </select>
         </div>
         <div
           data-testid="main-menu-language-row"

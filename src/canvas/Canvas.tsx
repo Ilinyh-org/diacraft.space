@@ -1145,6 +1145,8 @@ const runExport = (
         cursor: isDrawMode ? 'crosshair' : 'grab',
         background: theme.canvasBg,
         overflow: 'hidden',
+        fontFamily: theme.fontFamily,
+        color: theme.buttonText,
       }}
     >
       <Stage
@@ -1346,9 +1348,7 @@ const runExport = (
         language={language}
         onLanguageChange={setLanguage}
         themeName={themeName}
-        onToggleTheme={() =>
-          setThemeName(themeName === 'dark' ? 'light' : 'dark')
-        }
+        onThemeChange={setThemeName}
       />
 
       {menus.palette && (

@@ -24,12 +24,15 @@ vi.mock("../../../ui/DraggablePanel", () => ({
 import {
   INITIAL_MENU_VISIBILITY,
 } from "../menuVisibility";
-import { lightTheme } from "../../../theme";
+import { lightTheme, type ThemeName } from "../../../theme";
 
-function renderMenu(overrides?: { language?: "en" | "ru" }) {
+function renderMenu(overrides?: {
+  language?: "en" | "ru";
+  themeName?: ThemeName;
+}) {
   const onToggle = vi.fn();
   const onLanguageChange = vi.fn();
-  const onToggleTheme = vi.fn();
+  const onThemeChange = vi.fn();
   render(
     <MainMenu
       theme={lightTheme}
@@ -37,11 +40,15 @@ function renderMenu(overrides?: { language?: "en" | "ru" }) {
       onToggle={onToggle}
       language={overrides?.language ?? "en"}
       onLanguageChange={onLanguageChange}
-      themeName="light"
-      onToggleTheme={onToggleTheme}
+      themeName={overrides?.themeName ?? "modern-dark"}
+      onThemeChange={onThemeChange}
     />,
   );
-  return { onToggle, onLanguageChange, onToggleTheme };
+  return { onToggle, onLanguageChange, onThemeChange };
+}
+
+function renderMenuWithTheme(themeName: ThemeName) {
+  return renderMenu({ themeName });
 }
 
 describe("MainMenu first appearance (issue #96)", () => {
@@ -79,9 +86,9 @@ describe("MainMenu language selection (issue #62)", () => {
     ) as HTMLOptionElement[];
     expect(options.map((o) => o.value)).toContain("en");
     expect(options.map((o) => o.value)).toContain("ru");
-    // top of the menu: the theme button is first, then the language row
+    // top of the menu: the theme selector row is first, then the language row
     const menu = screen.getByTestId("main-menu");
-    expect(menu.children[0]).toBe(screen.getByTestId("main-menu-theme"));
+    expect(menu.children[0]).toBe(screen.getByTestId("main-menu-theme-row"));
     expect(menu.children[1]).toBe(
       screen.getByTestId("main-menu-language-row"),
     );
@@ -125,20 +132,41 @@ describe("MainMenu language selection (issue #62)", () => {
     );
   });
 
-  it("shows the theme toggle above the language row (issue #60)", () => {
+  it("shows the theme selector above the language row (issue #201)", () => {
     renderMenu();
-    const themeButton = screen.getByTestId("main-menu-theme");
-    expect(themeButton).toHaveTextContent("🌙 Dark");
+    const themeSelect = screen.getByTestId("main-menu-theme");
+    expect(themeSelect).toBeInTheDocument();
+    expect(themeSelect.tagName).toBe("SELECT");
+    const options = Array.from(
+      themeSelect.querySelectorAll("option"),
+    ) as HTMLOptionElement[];
+    const values = options.map((o) => o.value);
+    expect(values).toEqual([
+      "modern-dark",
+      "minecraft",
+      "starcraft",
+      "warcraft",
+      "heroes3",
+      "retro8bit",
+    ]);
     const menu = screen.getByTestId("main-menu");
-    expect(menu.firstElementChild).toBe(themeButton);
+    expect(menu.firstElementChild).toBe(screen.getByTestId("main-menu-theme-row"));
     expect(menu.children[1]).toBe(
       screen.getByTestId("main-menu-language-row"),
     );
   });
 
-  it("emits onToggleTheme when the theme button is pressed (issue #60)", () => {
-    const { onToggleTheme } = renderMenu();
-    fireEvent.pointerDown(screen.getByTestId("main-menu-theme"));
-    expect(onToggleTheme).toHaveBeenCalledTimes(1);
+  it("emits onThemeChange when a theme is picked (issue #201)", () => {
+    const { onThemeChange } = renderMenuWithTheme("modern-dark");
+    fireEvent.change(screen.getByTestId("main-menu-theme"), {
+      target: { value: "heroes3" },
+    });
+    expect(onThemeChange).toHaveBeenCalledWith("heroes3");
+  });
+
+  it("selects the current theme name in the drop-down (issue #201)", () => {
+    renderMenuWithTheme("starcraft");
+    const select = screen.getByTestId("main-menu-theme") as HTMLSelectElement;
+    expect(select.value).toBe("starcraft");
   });
 });

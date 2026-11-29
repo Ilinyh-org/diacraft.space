@@ -3,7 +3,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { ContextMenu } from '../ContextMenu';
 import { getTheme } from '../../../theme';
 
-const theme = getTheme('light');
+const theme = getTheme('modern-dark');
 
 describe('ContextMenu', () => {
   it('renders the given items', () => {

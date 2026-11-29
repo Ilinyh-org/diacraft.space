@@ -1,4 +1,32 @@
-export type ThemeName = 'light' | 'dark';
+// Issue #201: global visual themes for the flowchart editor.
+// Themes are visual skins only: they centralize every color / font / radius
+// token used by the UI and the Konva canvas, and never touch behavior or data.
+
+export type ThemeName =
+  | 'modern-dark'
+  | 'minecraft'
+  | 'starcraft'
+  | 'warcraft'
+  | 'heroes3'
+  | 'retro8bit';
+
+export const THEME_NAMES: ThemeName[] = [
+  'modern-dark',
+  'minecraft',
+  'starcraft',
+  'warcraft',
+  'heroes3',
+  'retro8bit',
+];
+
+export const THEME_LABELS: Record<ThemeName, string> = {
+  'modern-dark': 'Modern Dark',
+  minecraft: 'Minecraft',
+  starcraft: 'StarCraft',
+  warcraft: 'Warcraft',
+  heroes3: 'Heroes III',
+  retro8bit: 'Retro 8-bit',
+};
 
 export type Theme = {
   name: ThemeName;
@@ -24,36 +52,18 @@ export type Theme = {
   inputBg: string;
   inputText: string;
   divider: string;
+  // Issue #201 decorative tokens (visual skin only).
+  fontFamily: string;
+  panelBorder: string;
+  panelRadius: number;
+  buttonRadius: number;
+  nodeCornerRadius: number;
+  blockFontWeight: number;
+  textShadow: string;
 };
 
-export const lightTheme: Theme = {
-  name: 'light',
-  canvasBg: '#fafafa',
-  gridLine: '#e5e5e5',
-  blockFill: '#ffffff',
-  blockStroke: '#333333',
-  blockText: '#333333',
-  selection: '#2f80ed',
-  arrow: '#333333',
-  arrowSelected: '#2f80ed',
-  runHighlight: '#27ae60',
-  panelBg: '#ffffff',
-  panelShadow: 'rgba(0,0,0,0.1)',
-  buttonBg: '#f5f5f5',
-  buttonBorder: '#cccccc',
-  buttonText: '#333333',
-  buttonTextDisabled: '#bbbbbb',
-  buttonBgDisabled: '#fafafa',
-  deleteButton: '#eb5757',
-  editButton: '#2f80ed',
-  addButton: '#27ae60',
-  inputBg: '#ffffff',
-  inputText: '#333333',
-  divider: '#eeeeee',
-};
-
-export const darkTheme: Theme = {
-  name: 'dark',
+export const modernDarkTheme: Theme = {
+  name: 'modern-dark',
   canvasBg: '#1a1a1a',
   gridLine: '#2a2a2a',
   blockFill: '#2d2d2d',
@@ -76,18 +86,235 @@ export const darkTheme: Theme = {
   inputBg: '#2a2a2a',
   inputText: '#e0e0e0',
   divider: '#3a3a3a',
+  fontFamily: 'system-ui, -apple-system, sans-serif',
+  panelBorder: '#4a4a4a',
+  panelRadius: 8,
+  buttonRadius: 4,
+  nodeCornerRadius: 6,
+  blockFontWeight: 400,
+  textShadow: 'none',
 };
 
+// Blocky, pixelated textures and earthy colors. Original interpretation —
+// no copyrighted game assets.
+export const minecraftTheme: Theme = {
+  name: 'minecraft',
+  canvasBg: '#7ec0ee',
+  gridLine: '#6da8d4',
+  blockFill: '#8b6d4b',
+  blockStroke: '#4a3728',
+  blockText: '#f5f0e1',
+  selection: '#ffffff',
+  arrow: '#3b2f23',
+  arrowSelected: '#ffffff',
+  runHighlight: '#5dbb46',
+  panelBg: '#a58a63',
+  panelShadow: 'rgba(0,0,0,0.6)',
+  buttonBg: '#8b6d4b',
+  buttonBorder: '#4a3728',
+  buttonText: '#f5f0e1',
+  buttonTextDisabled: '#6b5a44',
+  buttonBgDisabled: '#7a6248',
+  deleteButton: '#c4453a',
+  editButton: '#5dbb46',
+  addButton: '#5dbb46',
+  inputBg: '#6b5539',
+  inputText: '#f5f0e1',
+  divider: '#4a3728',
+  fontFamily:
+    '"Courier New", "Lucida Console", monospace',
+  panelBorder: '#4a3728',
+  panelRadius: 0,
+  buttonRadius: 0,
+  nodeCornerRadius: 0,
+  blockFontWeight: 700,
+  textShadow: '2px 2px 0 rgba(0,0,0,0.5)',
+};
+
+// Futuristic sci-fi interface, metallic surfaces, high-tech accents.
+export const starcraftTheme: Theme = {
+  name: 'starcraft',
+  canvasBg: '#0b0f1a',
+  gridLine: '#16233d',
+  blockFill: '#1d2a45',
+  blockStroke: '#3d5a8f',
+  blockText: '#9fd8ff',
+  selection: '#37d5ff',
+  arrow: '#5a7fb0',
+  arrowSelected: '#37d5ff',
+  runHighlight: '#37ff8b',
+  panelBg: 'linear-gradient(180deg, #1c2942 0%, #111a2e 100%)',
+  panelShadow: 'rgba(0,20,60,0.8)',
+  buttonBg: '#1a2740',
+  buttonBorder: '#3d5a8f',
+  buttonText: '#9fd8ff',
+  buttonTextDisabled: '#3d5273',
+  buttonBgDisabled: '#141f36',
+  deleteButton: '#ff4d4d',
+  editButton: '#37d5ff',
+  addButton: '#37ff8b',
+  inputBg: '#0e1730',
+  inputText: '#9fd8ff',
+  divider: '#2b3f68',
+  fontFamily:
+    '"Segoe UI", "Exo 2", system-ui, sans-serif',
+  panelBorder: '#3d5a8f',
+  panelRadius: 2,
+  buttonRadius: 2,
+  nodeCornerRadius: 2,
+  blockFontWeight: 600,
+  textShadow: '0 0 6px rgba(55,213,255,0.4)',
+};
+
+// Fantasy-inspired interface, rich colors, ornamental details.
+export const warcraftTheme: Theme = {
+  name: 'warcraft',
+  canvasBg: '#1a1410',
+  gridLine: '#2e2317',
+  blockFill: '#3a2c1e',
+  blockStroke: '#c9a227',
+  blockText: '#f0dfb8',
+  selection: '#ffd700',
+  arrow: '#c9a227',
+  arrowSelected: '#ffd700',
+  runHighlight: '#8bc34a',
+  panelBg: '#2e2317',
+  panelShadow: 'rgba(0,0,0,0.7)',
+  buttonBg: '#3a2c1e',
+  buttonBorder: '#c9a227',
+  buttonText: '#f0dfb8',
+  buttonTextDisabled: '#8a7550',
+  buttonBgDisabled: '#2a2015',
+  deleteButton: '#b03030',
+  editButton: '#ffd700',
+  addButton: '#8bc34a',
+  inputBg: '#241a10',
+  inputText: '#f0dfb8',
+  divider: '#4a3826',
+  fontFamily: 'Georgia, "Times New Roman", serif',
+  panelBorder: '#c9a227',
+  panelRadius: 6,
+  buttonRadius: 3,
+  nodeCornerRadius: 4,
+  blockFontWeight: 700,
+  textShadow: '1px 1px 0 rgba(0,0,0,0.7)',
+};
+
+// Classic fantasy strategy aesthetic: parchment, stone, wood, frames.
+export const heroes3Theme: Theme = {
+  name: 'heroes3',
+  canvasBg: '#d8c9a3',
+  gridLine: '#c4b184',
+  blockFill: '#f2e6c8',
+  blockStroke: '#5a4632',
+  blockText: '#3d2c1a',
+  selection: '#8b2f2f',
+  arrow: '#5a4632',
+  arrowSelected: '#8b2f2f',
+  runHighlight: '#2f6b31',
+  panelBg: '#e8dcbc',
+  panelShadow: 'rgba(60,40,10,0.5)',
+  buttonBg: '#d8c9a3',
+  buttonBorder: '#7a5c3a',
+  buttonText: '#3d2c1a',
+  buttonTextDisabled: '#a08c6a',
+  buttonBgDisabled: '#ded0ac',
+  deleteButton: '#8b2f2f',
+  editButton: '#2f5d8b',
+  addButton: '#2f6b31',
+  inputBg: '#f2e6c8',
+  inputText: '#3d2c1a',
+  divider: '#b09c72',
+  fontFamily: 'Georgia, "Palatino Linotype", serif',
+  panelBorder: '#7a5c3a',
+  panelRadius: 4,
+  buttonRadius: 2,
+  nodeCornerRadius: 3,
+  blockFontWeight: 600,
+  textShadow: 'none',
+};
+
+// Pixel-art aesthetic, limited palette, sharp pixel-style borders.
+export const retro8bitTheme: Theme = {
+  name: 'retro8bit',
+  canvasBg: '#141420',
+  gridLine: '#26263c',
+  blockFill: '#33334d',
+  blockStroke: '#e8e8e8',
+  blockText: '#f8f8f8',
+  selection: '#f83800',
+  arrow: '#a8a8a8',
+  arrowSelected: '#f83800',
+  runHighlight: '#00b800',
+  panelBg: '#22222e',
+  panelShadow: 'rgba(0,0,0,0.9)',
+  buttonBg: '#33334d',
+  buttonBorder: '#f8f8f8',
+  buttonText: '#f8f8f8',
+  buttonTextDisabled: '#5a5a72',
+  buttonBgDisabled: '#2a2a3a',
+  deleteButton: '#f83800',
+  editButton: '#3cbcfc',
+  addButton: '#00b800',
+  inputBg: '#141420',
+  inputText: '#f8f8f8',
+  divider: '#4a4a66',
+  fontFamily:
+    '"Press Start 2P", "Courier New", monospace',
+  panelBorder: '#f8f8f8',
+  panelRadius: 0,
+  buttonRadius: 0,
+  nodeCornerRadius: 0,
+  blockFontWeight: 700,
+  textShadow: '2px 2px 0 rgba(0,0,0,0.8)',
+};
+
+const THEMES: Record<ThemeName, Theme> = {
+  'modern-dark': modernDarkTheme,
+  minecraft: minecraftTheme,
+  starcraft: starcraftTheme,
+  warcraft: warcraftTheme,
+  heroes3: heroes3Theme,
+  retro8bit: retro8bitTheme,
+};
+
+/**
+ * Deprecated alias kept for existing call sites and tests (issue #201):
+ * the old light/dark pair was folded into Modern Dark as the default skin.
+ */
+export const lightTheme: Theme = modernDarkTheme;
+export const darkTheme: Theme = modernDarkTheme;
+
 const KEY = 'block-diagram-theme-v1';
+
+/** Every valid stored value, including legacy light/dark names (issue #201). */
+function parseStoredTheme(raw: string): ThemeName | null {
+  switch (raw) {
+    case 'modern-dark':
+    case 'minecraft':
+    case 'starcraft':
+    case 'warcraft':
+    case 'heroes3':
+    case 'retro8bit':
+      return raw;
+    // Legacy values from the old light/dark toggle map to Modern Dark.
+    case 'light':
+    case 'dark':
+      return 'modern-dark';
+    default:
+      return null;
+  }
+}
 
 export function loadThemeName(): ThemeName {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw === 'dark' || raw === 'light') return raw;
+    const parsed = raw === null ? null : parseStoredTheme(raw);
+    if (parsed !== null) return parsed;
   } catch {
     // ignore
   }
-  return 'light';
+  return 'modern-dark';
 }
 
 export function saveThemeName(name: ThemeName) {
@@ -99,5 +326,5 @@ export function saveThemeName(name: ThemeName) {
 }
 
 export function getTheme(name: ThemeName): Theme {
-  return name === 'dark' ? darkTheme : lightTheme;
+  return THEMES[name] ?? modernDarkTheme;
 }
