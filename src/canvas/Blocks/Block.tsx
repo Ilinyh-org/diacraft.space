@@ -194,7 +194,7 @@ export function Block({
             fill={fill}
             stroke={stroke}
             strokeWidth={strokeWidth}
-            cornerRadius={6}
+            cornerRadius={theme.nodeCornerRadius}
           />
         );
 
@@ -253,7 +253,7 @@ export function Block({
               fill={fill}
               stroke={stroke}
               strokeWidth={strokeWidth}
-              cornerRadius={6}
+              cornerRadius={theme.nodeCornerRadius}
             />
             <Line
               points={[w * 0.15, 0, w * 0.15, h]}
@@ -341,6 +341,8 @@ export function Block({
             align="center"
             verticalAlign="middle"
             fontSize={14}
+            fontStyle={theme.blockFontWeight >= 600 ? 'bold' : 'normal'}
+            fontFamily={theme.fontFamily}
             fill={theme.blockText}
             listening={!removing}
             onDblClick={handleLabelDblClick}

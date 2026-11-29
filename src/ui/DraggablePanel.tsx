@@ -231,7 +231,8 @@ export function DraggablePanel({ theme, initialPosition, width, storageKey, cent
       height: window.innerHeight,
     }),
     background: theme.panelBg,
-    borderRadius: 6,
+    border: `1px solid ${theme.panelBorder}`,
+    borderRadius: theme.panelRadius,
     boxShadow: dragging
       ? `0 6px 16px ${theme.panelShadow}`
       : `0 2px 6px ${theme.panelShadow}`,

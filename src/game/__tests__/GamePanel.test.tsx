@@ -487,7 +487,11 @@ describe('GamePanel', () => {
         );
       }
       const panel = screen.getByTestId('game-panel') as HTMLElement;
-      expect(panel.style.border).toContain('rgb(39, 174, 96)');
+      const winRgb = lightTheme.runHighlight.match(/^#(..)(..)(..)$/);
+      expect(winRgb).not.toBeNull();
+      expect(panel.style.border).toContain(
+        `rgb(${parseInt(winRgb![1], 16)}, ${parseInt(winRgb![2], 16)}, ${parseInt(winRgb![3], 16)})`,
+      );
       act(() => {
         vi.advanceTimersByTime(3100);
       });
