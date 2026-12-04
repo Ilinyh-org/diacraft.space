@@ -96,39 +96,43 @@ export const modernDarkTheme: Theme = {
 };
 
 // Blocky, pixelated textures and earthy colors. Original interpretation —
-// no copyrighted game assets.
+// no copyrighted game assets. Reworked per issue #205 to match the
+// Minecraft-style reference: dark dirt canvas with a faint earthy grid,
+// wood-plank blocks with dark outlines and pale text, a dark stone panel
+// with classic green beveled buttons carrying white pixel-shadowed text,
+// and green as the selection/run accent.
 export const minecraftTheme: Theme = {
   name: 'minecraft',
-  canvasBg: '#7ec0ee',
-  gridLine: '#6da8d4',
-  blockFill: '#8b6d4b',
-  blockStroke: '#4a3728',
-  blockText: '#f5f0e1',
-  selection: '#ffffff',
-  arrow: '#3b2f23',
-  arrowSelected: '#ffffff',
-  runHighlight: '#5dbb46',
-  panelBg: '#a58a63',
-  panelShadow: 'rgba(0,0,0,0.6)',
-  buttonBg: '#8b6d4b',
-  buttonBorder: '#4a3728',
-  buttonText: '#f5f0e1',
-  buttonTextDisabled: '#6b5a44',
-  buttonBgDisabled: '#7a6248',
-  deleteButton: '#c4453a',
-  editButton: '#5dbb46',
-  addButton: '#5dbb46',
-  inputBg: '#6b5539',
-  inputText: '#f5f0e1',
-  divider: '#4a3728',
+  canvasBg: '#3b2a18',
+  gridLine: '#463320',
+  blockFill: '#9a7442',
+  blockStroke: '#2e2013',
+  blockText: '#f0e8d8',
+  selection: '#7ac74f',
+  arrow: '#c8c8c8',
+  arrowSelected: '#7ac74f',
+  runHighlight: '#5b8731',
+  panelBg: '#2b2b2b',
+  panelShadow: 'rgba(0,0,0,0.7)',
+  buttonBg: '#5b8731',
+  buttonBorder: '#3a5a1e',
+  buttonText: '#ffffff',
+  buttonTextDisabled: '#7a7a7a',
+  buttonBgDisabled: '#4a4a4a',
+  deleteButton: '#a03030',
+  editButton: '#5b8731',
+  addButton: '#5b8731',
+  inputBg: '#2e2013',
+  inputText: '#f0e8d8',
+  divider: '#1a1a1a',
   fontFamily:
     '"Courier New", "Lucida Console", monospace',
-  panelBorder: '#4a3728',
+  panelBorder: '#1a1a1a',
   panelRadius: 0,
   buttonRadius: 0,
   nodeCornerRadius: 0,
   blockFontWeight: 700,
-  textShadow: '2px 2px 0 rgba(0,0,0,0.5)',
+  textShadow: '2px 2px 0 rgba(0,0,0,0.6)',
 };
 
 // Futuristic sci-fi interface, metallic surfaces, high-tech accents.
