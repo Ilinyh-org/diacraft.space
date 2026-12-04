@@ -10,6 +10,59 @@ import {
 /* Issue #201: six global visual themes, selection from the movable menu,
  * persisted in localStorage, Modern Dark as the default. */
 
+/* Issue #203, third pass: textures must be pronounced, structural art
+ * (wood planks with seams, aged parchment blotches with dark vignette,
+ * beveled gold-bronze buttons) — not faint noise overlays. */
+import {
+  warcraftCanvasTexture,
+  warcraftPanelTexture,
+  warcraftButtonTexture,
+} from "../theme";
+
+describe("warcraft pronounced textures (issue #203, third pass)", () => {
+  it("exports distinct texture data URIs for canvas, panel and buttons", () => {
+    expect(warcraftCanvasTexture).toMatch(/^url\("data:image\/svg\+xml,/);
+    expect(warcraftPanelTexture).toMatch(/^url\("data:image\/svg\+xml,/);
+    expect(warcraftButtonTexture).toMatch(/^url\("data:image\/svg\+xml,/);
+    const set = new Set([
+      warcraftCanvasTexture,
+      warcraftPanelTexture,
+      warcraftButtonTexture,
+    ]);
+    expect(set.size).toBe(3);
+  });
+
+  it("panel texture draws real wood planks (seam lines + grain)", () => {
+    const uri = decodeURIComponent(warcraftPanelTexture);
+    // several vertical plank seams via <line> or <rect> separators
+    const seams = (uri.match(/<line /g) || []).length;
+    expect(seams).toBeGreaterThanOrEqual(3);
+    expect(uri).toContain("feTurbulence"); // wood grain noise
+    expect(uri).toMatch(/stroke='#1a0e04'/i); // dark seam color
+  });
+
+  it("parchment texture has blotches and a dark vignette edge", () => {
+    const uri = decodeURIComponent(warcraftCanvasTexture);
+    expect(uri).toContain("feTurbulence");
+    expect((uri.match(/<ellipse /g) || []).length).toBeGreaterThanOrEqual(4);
+    expect(uri).toContain("radialGradient"); // vignette darkening edges
+  });
+
+  it("button texture is a beveled gold-bronze plate, not flat noise", () => {
+    const uri = decodeURIComponent(warcraftButtonTexture);
+    expect(uri).toContain("linearGradient"); // bevel shading
+    expect((uri.match(/<rect /g) || []).length).toBeGreaterThanOrEqual(2);
+    expect(uri).toContain("feTurbulence"); // hammered-metal grain
+  });
+
+  it("warcraft theme wires the pronounced textures into its tokens", () => {
+    const theme = getTheme("warcraft");
+    expect(theme.canvasTexture).toBe(warcraftCanvasTexture);
+    expect(theme.panelTexture).toBe(warcraftPanelTexture);
+    expect(theme.buttonTexture).toBe(warcraftButtonTexture);
+  });
+});
+
 describe("theme registry (issue #201)", () => {
   it("defines all six required themes", () => {
     expect([...THEME_NAMES].sort()).toEqual(

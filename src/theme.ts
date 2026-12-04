@@ -182,24 +182,66 @@ export const starcraftTheme: Theme = {
 };
 
 // Fantasy-inspired interface, rich colors, ornamental details.
-// Reworked per issue #203 (second pass): on top of the Warcraft III color
-// scheme it now layers subtle procedural 2D textures — aged parchment on
-// the canvas, dark wood grain on panels, and fine leather grain on
-// buttons — so the interface reads like an ornate framed parchment map.
-// All textures are inline SVG data URIs (feTurbulence noise); no external
-// assets, and every other theme stays flat-colored.
+// Third pass on issue #203: the earlier noise overlays were too subtle —
+// the theme still read as "just colored menus". The textures below are now
+// pronounced, structural art drawn directly into the SVG data URIs:
+// - canvas: aged parchment with ink blotches and a dark vignette edge;
+// - panels: real vertical wood planks with dark seams and grain;
+// - buttons: beveled gold-bronze plates with hammered-metal grain.
+// All inline SVG, no external assets; every other theme stays flat.
 
-const WARCANVAS_PARCHMENT_TEXTURE =
-  // Brownish fractal noise at low alpha over the parchment base color.
-  `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.035 0.05' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.32 0 0 0 0 0.14 0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23p)'/%3E%3C/svg%3E")"`;
+const svgUri = (svg: string) =>
+  `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 
-const WARCRAFT_PANEL_WOOD_TEXTURE =
-  // Stretched dark wood grain: noise stretched along the vertical axis.
-  `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.11' numOctaves='4' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 0.38 0 0 0 0 0.24 0 0 0 0 0.10 0 0 0 0.30 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23w)'/%3E%3C/svg%3E")"`;
+export const warcraftCanvasTexture = svgUri(
+  `<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'>` +
+    `<defs>` +
+    `<filter id='grain'><feTurbulence type='fractalNoise' baseFrequency='0.04 0.06' numOctaves='4' seed='7'/><feColorMatrix values='0 0 0 0 0.42 0 0 0 0 0.30 0 0 0 0 0.12 0 0 0 0.35 0'/></filter>` +
+    `<radialGradient id='vig' cx='50%' cy='50%' r='72%'><stop offset='55%' stop-color='#3a220a' stop-opacity='0'/><stop offset='100%' stop-color='#3a220a' stop-opacity='0.55'/></radialGradient>` +
+    `</defs>` +
+    `<rect width='300' height='300' filter='url(#grain)'/>` +
+    `<ellipse cx='70' cy='60' rx='46' ry='30' fill='#8a6428' opacity='0.30'/>` +
+    `<ellipse cx='210' cy='110' rx='60' ry='40' fill='#9a7434' opacity='0.25'/>` +
+    `<ellipse cx='120' cy='230' rx='55' ry='34' fill='#7a5420' opacity='0.30'/>` +
+    `<ellipse cx='250' cy='250' rx='40' ry='26' fill='#8a6428' opacity='0.22'/>` +
+    `<ellipse cx='30' cy='160' rx='26' ry='44' fill='#6a4818' opacity='0.25'/>` +
+    `<ellipse cx='170' cy='40' rx='34' ry='20' fill='#a08040' opacity='0.20'/>` +
+    `<rect width='300' height='300' fill='url(#vig)'/>` +
+    `</svg>`,
+);
 
-const WARCRAFT_BUTTON_LEATHER_TEXTURE =
-  // Fine leather grain: dense high-frequency noise with a warm gold tint.
-  `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='l'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0.85 0 0 0 0 0.65 0 0 0 0 0.30 0 0 0 0.16 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23l)'/%3E%3C/svg%3E")"`;
+export const warcraftPanelTexture = svgUri(
+  `<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'>` +
+    `<defs>` +
+    `<filter id='grain'><feTurbulence type='fractalNoise' baseFrequency='0.012 0.14' numOctaves='4' seed='11'/><feColorMatrix values='0 0 0 0 0.30 0 0 0 0 0.18 0 0 0 0 0.06 0 0 0 0.45 0'/></filter>` +
+    `</defs>` +
+    `<rect width='200' height='200' fill='#2b1a0c'/>` +
+    `<rect width='200' height='200' filter='url(#grain)'/>` +
+    `<line x1='40' y1='0' x2='40' y2='200' stroke='#1a0e04' stroke-width='4'/>` +
+    `<line x1='84' y1='0' x2='84' y2='200' stroke='#1a0e04' stroke-width='4'/>` +
+    `<line x1='132' y1='0' x2='132' y2='200' stroke='#1a0e04' stroke-width='4'/>` +
+    `<line x1='176' y1='0' x2='176' y2='200' stroke='#1a0e04' stroke-width='4'/>` +
+    `<line x1='41' y1='0' x2='41' y2='200' stroke='#4a2c10' stroke-width='1'/>` +
+    `<line x1='85' y1='0' x2='85' y2='200' stroke='#4a2c10' stroke-width='1'/>` +
+    `<line x1='133' y1='0' x2='133' y2='200' stroke='#4a2c10' stroke-width='1'/>` +
+    `</svg>`,
+);
+
+export const warcraftButtonTexture = svgUri(
+  `<svg xmlns='http://www.w3.org/2000/svg' width='160' height='120'>` +
+    `<defs>` +
+    `<linearGradient id='bevel' x1='0' y1='0' x2='0' y2='1'>` +
+    `<stop offset='0' stop-color='#d9a441'/><stop offset='0.45' stop-color='#a06a24'/><stop offset='1' stop-color='#5a340e'/>` +
+    `</linearGradient>` +
+    `<filter id='metal'><feTurbulence type='fractalNoise' baseFrequency='0.5' numOctaves='2' seed='4'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 0.85 0 0 0 0 0.4 0 0 0 0.18 0'/></filter>` +
+    `</defs>` +
+    `<rect width='160' height='120' fill='url(#bevel)'/>` +
+    `<rect width='160' height='120' filter='url(#metal)'/>` +
+    `<rect x='2' y='2' width='156' height='116' fill='none' stroke='#f2cf7a' stroke-opacity='0.7' stroke-width='2'/>` +
+    `<rect x='0' y='0' width='160' height='5' fill='#f2cf7a' opacity='0.5'/>` +
+    `<rect x='0' y='115' width='160' height='5' fill='#3a2208' opacity='0.6'/>` +
+    `</svg>`,
+);
 
 export const warcraftTheme: Theme = {
   name: 'warcraft',
@@ -232,9 +274,9 @@ export const warcraftTheme: Theme = {
   nodeCornerRadius: 2,
   blockFontWeight: 700,
   textShadow: 'none',
-  canvasTexture: WARCANVAS_PARCHMENT_TEXTURE,
-  panelTexture: WARCRAFT_PANEL_WOOD_TEXTURE,
-  buttonTexture: WARCRAFT_BUTTON_LEATHER_TEXTURE,
+  canvasTexture: warcraftCanvasTexture,
+  panelTexture: warcraftPanelTexture,
+  buttonTexture: warcraftButtonTexture,
 };
 
 // Classic fantasy strategy aesthetic: parchment, stone, wood, frames.
