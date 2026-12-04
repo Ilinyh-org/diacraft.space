@@ -60,6 +60,12 @@ export type Theme = {
   nodeCornerRadius: number;
   blockFontWeight: number;
   textShadow: string;
+  // Issue #203: optional 2D graphical textures (CSS background-image
+  // values). Undefined means flat colors only; themes may layer them on
+  // top of their base colors for a painted look.
+  canvasTexture?: string;
+  panelTexture?: string;
+  buttonTexture?: string;
 };
 
 export const modernDarkTheme: Theme = {
@@ -176,9 +182,25 @@ export const starcraftTheme: Theme = {
 };
 
 // Fantasy-inspired interface, rich colors, ornamental details.
-// Reworked per issue #203 to match the Warcraft III look: dark ornate
-// bronze/wood frame UI with gold trim, red-brown buttons with gold text,
-// and a light parchment canvas where blocks read like ink on old paper.
+// Reworked per issue #203 (second pass): on top of the Warcraft III color
+// scheme it now layers subtle procedural 2D textures — aged parchment on
+// the canvas, dark wood grain on panels, and fine leather grain on
+// buttons — so the interface reads like an ornate framed parchment map.
+// All textures are inline SVG data URIs (feTurbulence noise); no external
+// assets, and every other theme stays flat-colored.
+
+const WARCANVAS_PARCHMENT_TEXTURE =
+  // Brownish fractal noise at low alpha over the parchment base color.
+  `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.035 0.05' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.32 0 0 0 0 0.14 0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23p)'/%3E%3C/svg%3E")"`;
+
+const WARCRAFT_PANEL_WOOD_TEXTURE =
+  // Stretched dark wood grain: noise stretched along the vertical axis.
+  `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.11' numOctaves='4' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 0.38 0 0 0 0 0.24 0 0 0 0 0.10 0 0 0 0.30 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23w)'/%3E%3C/svg%3E")"`;
+
+const WARCRAFT_BUTTON_LEATHER_TEXTURE =
+  // Fine leather grain: dense high-frequency noise with a warm gold tint.
+  `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='l'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0.85 0 0 0 0 0.65 0 0 0 0 0.30 0 0 0 0.16 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23l)'/%3E%3C/svg%3E")"`;
+
 export const warcraftTheme: Theme = {
   name: 'warcraft',
   canvasBg: '#e6d5ac',
@@ -210,6 +232,9 @@ export const warcraftTheme: Theme = {
   nodeCornerRadius: 2,
   blockFontWeight: 700,
   textShadow: 'none',
+  canvasTexture: WARCANVAS_PARCHMENT_TEXTURE,
+  panelTexture: WARCRAFT_PANEL_WOOD_TEXTURE,
+  buttonTexture: WARCRAFT_BUTTON_LEATHER_TEXTURE,
 };
 
 // Classic fantasy strategy aesthetic: parchment, stone, wood, frames.

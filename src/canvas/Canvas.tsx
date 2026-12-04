@@ -1144,6 +1144,8 @@ const runExport = (
         touchAction: 'none',
         cursor: isDrawMode ? 'crosshair' : 'grab',
         background: theme.canvasBg,
+        // Issue #203: themes may layer a 2D texture over the base color.
+        backgroundImage: theme.canvasTexture,
         overflow: 'hidden',
         fontFamily: theme.fontFamily,
         color: theme.buttonText,
@@ -1465,6 +1467,8 @@ const runExport = (
             top: ghost.y + 8,
             padding: '4px 8px',
             background: theme.panelBg,
+            // Issue #203: optional theme panel texture.
+            backgroundImage: theme.panelTexture,
             border: `1px solid ${theme.buttonBorder}`,
             borderRadius: 4,
             fontSize: 12,

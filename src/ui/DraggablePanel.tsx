@@ -231,6 +231,8 @@ export function DraggablePanel({ theme, initialPosition, width, storageKey, cent
       height: window.innerHeight,
     }),
     background: theme.panelBg,
+    // Issue #203: optional theme panel texture.
+    backgroundImage: theme.panelTexture,
     border: `1px solid ${theme.panelBorder}`,
     borderRadius: theme.panelRadius,
     boxShadow: dragging

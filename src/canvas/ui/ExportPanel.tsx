@@ -29,6 +29,7 @@ export function ExportPanel({
     border: `1px solid ${theme.buttonBorder}`,
     borderRadius: 4,
     background: theme.buttonBg,
+    backgroundImage: theme.buttonTexture,
     color: theme.buttonText,
     cursor: 'pointer',
     fontSize: 12,
