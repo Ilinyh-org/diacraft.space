@@ -132,38 +132,43 @@ export const minecraftTheme: Theme = {
 };
 
 // Futuristic sci-fi interface, metallic surfaces, high-tech accents.
+// Reworked per issue #204 to match the classic StarCraft look: very dark
+// navy canvas with a faint blue grid, dark navy blocks with bright glowing
+// blue strokes and near-white text, dark navy panels with blue bevel
+// borders, pale steel-blue buttons with dark navy text, red reserved for
+// the destructive action.
 export const starcraftTheme: Theme = {
   name: 'starcraft',
-  canvasBg: '#0b0f1a',
-  gridLine: '#16233d',
-  blockFill: '#1d2a45',
-  blockStroke: '#3d5a8f',
-  blockText: '#9fd8ff',
-  selection: '#37d5ff',
-  arrow: '#5a7fb0',
-  arrowSelected: '#37d5ff',
+  canvasBg: '#0a1220',
+  gridLine: '#152742',
+  blockFill: '#14284a',
+  blockStroke: '#4dc3ff',
+  blockText: '#eaf6ff',
+  selection: '#66d9ff',
+  arrow: '#3a6ea8',
+  arrowSelected: '#66d9ff',
   runHighlight: '#37ff8b',
-  panelBg: 'linear-gradient(180deg, #1c2942 0%, #111a2e 100%)',
-  panelShadow: 'rgba(0,20,60,0.8)',
-  buttonBg: '#1a2740',
-  buttonBorder: '#3d5a8f',
-  buttonText: '#9fd8ff',
+  panelBg: '#15233f',
+  panelShadow: 'rgba(0,10,40,0.85)',
+  buttonBg: '#6fa3d8',
+  buttonBorder: '#2a4a7a',
+  buttonText: '#0a1a30',
   buttonTextDisabled: '#3d5273',
-  buttonBgDisabled: '#141f36',
-  deleteButton: '#ff4d4d',
+  buttonBgDisabled: '#1d2c48',
+  deleteButton: '#b03030',
   editButton: '#37d5ff',
   addButton: '#37ff8b',
-  inputBg: '#0e1730',
-  inputText: '#9fd8ff',
+  inputBg: '#0d1a30',
+  inputText: '#cfe9ff',
   divider: '#2b3f68',
   fontFamily:
     '"Segoe UI", "Exo 2", system-ui, sans-serif',
-  panelBorder: '#3d5a8f',
+  panelBorder: '#3f74b8',
   panelRadius: 2,
   buttonRadius: 2,
   nodeCornerRadius: 2,
   blockFontWeight: 600,
-  textShadow: '0 0 6px rgba(55,213,255,0.4)',
+  textShadow: '0 0 6px rgba(77,195,255,0.5)',
 };
 
 // Fantasy-inspired interface, rich colors, ornamental details.

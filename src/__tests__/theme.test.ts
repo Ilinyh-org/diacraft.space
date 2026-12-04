@@ -85,6 +85,78 @@ describe("theme registry (issue #201)", () => {
   });
 });
 
+/* Issue #204: StarCraft theme follows the reference screenshot —
+ * very dark navy canvas with faint blue grid, dark navy blocks with
+ * bright glowing blue strokes and near-white text, dark navy panels
+ * with blue bevel borders, pale steel-blue buttons with dark navy text,
+ * red accent reserved for the destructive action. */
+
+describe("starcraft theme style (issue #204)", () => {
+  const parse = (hex: string) => {
+    const m = hex.match(/^#([0-9a-f]{6})$/i);
+    expect(m, `not a 6-digit hex color: ${hex}`).toBeTruthy();
+    return {
+      r: parseInt(m![1].slice(0, 2), 16),
+      g: parseInt(m![1].slice(2, 4), 16),
+      b: parseInt(m![1].slice(4, 6), 16),
+    };
+  };
+  const lum = (hex: string) => {
+    const { r, g, b } = parse(hex);
+    return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+  };
+  const isBlueDominant = (hex: string) => {
+    const { r, g, b } = parse(hex);
+    return b > r && b > g;
+  };
+
+  it("renders the canvas as very dark navy with a faint blue grid", () => {
+    const t = getTheme("starcraft");
+    expect(lum(t.canvasBg)).toBeLessThan(0.15);
+    expect(isBlueDominant(t.canvasBg)).toBe(true);
+    expect(lum(t.gridLine)).toBeGreaterThan(lum(t.canvasBg));
+    expect(lum(t.gridLine)).toBeLessThan(0.2);
+  });
+
+  it("reads blocks as dark navy with a bright glowing blue stroke", () => {
+    const t = getTheme("starcraft");
+    expect(lum(t.blockFill)).toBeLessThan(0.3);
+    expect(lum(t.blockStroke)).toBeGreaterThan(0.4);
+    expect(isBlueDominant(t.blockStroke)).toBe(true);
+    expect(lum(t.blockStroke) - lum(t.blockFill)).toBeGreaterThan(0.15);
+    expect(lum(t.blockText)).toBeGreaterThan(0.7);
+  });
+
+  it("keeps panels dark navy with blue bevel borders", () => {
+    const t = getTheme("starcraft");
+    expect(lum(t.panelBg)).toBeLessThan(0.25);
+    expect(lum(t.panelBorder)).toBeGreaterThan(0.25);
+    expect(isBlueDominant(t.panelBorder)).toBe(true);
+    expect(t.panelRadius).toBeLessThanOrEqual(3);
+    expect(t.textShadow).not.toBe("none");
+  });
+
+  it("uses pale steel-blue buttons with dark navy text", () => {
+    const t = getTheme("starcraft");
+    expect(lum(t.buttonBg)).toBeGreaterThan(0.35);
+    expect(isBlueDominant(t.buttonBg)).toBe(true);
+    expect(lum(t.buttonText)).toBeLessThan(0.3);
+    expect(lum(t.buttonText) - lum(t.buttonBg)).toBeLessThan(-0.25);
+    expect(lum(t.inputBg)).toBeLessThan(0.2);
+    expect(lum(t.inputText)).toBeGreaterThan(0.7);
+  });
+
+  it("reserves warm red only for the destructive action", () => {
+    const t = getTheme("starcraft");
+    const del = parse(t.deleteButton);
+    expect(del.r).toBeGreaterThan(del.b + 40);
+    const edit = parse(t.editButton);
+    expect(edit.b).toBeGreaterThan(edit.r + 30);
+    const add = parse(t.addButton);
+    expect(add.g).toBeGreaterThan(add.r + 30);
+  });
+});
+
 describe("theme persistence (issue #201)", () => {
   beforeEach(() => {
     localStorage.clear();
