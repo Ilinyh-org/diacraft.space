@@ -49,6 +49,7 @@ export function ContextMenu({ theme, x, y, items, onClose }: ContextMenuProps) {
         minWidth: 140,
         padding: 4,
         background: theme.panelBg,
+        backgroundImage: theme.panelTexture,
         border: `1px solid ${theme.buttonBorder}`,
         borderRadius: 6,
         boxShadow: '0 4px 16px rgba(0, 0, 0, 0.35)',
@@ -77,10 +78,10 @@ export function ContextMenu({ theme, x, y, items, onClose }: ContextMenuProps) {
             cursor: item.disabled ? 'default' : 'pointer',
           }}
           onMouseEnter={(e) => {
-            if (!item.disabled) e.currentTarget.style.background = theme.buttonBg;
+            if (!item.disabled) e.currentTarget.style.backgroundColor = theme.buttonBg;
           }}
           onMouseLeave={(e) => {
-            e.currentTarget.style.background = 'transparent';
+            e.currentTarget.style.backgroundColor = 'transparent';
           }}
         >
           {item.label}

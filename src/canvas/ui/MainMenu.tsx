@@ -43,6 +43,7 @@ export function MainMenu({
     border: `1px solid ${theme.buttonBorder}`,
     borderRadius: theme.buttonRadius,
     background: active ? theme.selection : theme.buttonBg,
+    backgroundImage: active ? undefined : theme.buttonTexture,
     color: active ? "#ffffff" : theme.buttonText,
     cursor: "pointer",
     fontSize: 13,

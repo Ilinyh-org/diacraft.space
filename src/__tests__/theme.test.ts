@@ -229,3 +229,34 @@ describe("warcraft theme style (issue #203)", () => {
     expect(lum(t.inputText)).toBeLessThan(0.4);
   });
 });
+
+/* Issue #203 second pass: the Warcraft theme layers procedural 2D
+ * textures (inline SVG data URIs) over its base colors; every other
+ * theme stays flat-colored. */
+
+describe("warcraft theme textures (issue #203)", () => {
+  it("provides canvas, panel and button textures", () => {
+    const t = getTheme("warcraft");
+    for (const token of ["canvasTexture", "panelTexture", "buttonTexture"] as const) {
+      expect(t[token], `warcraft.${token}`).toMatch(/^url\("data:image\/svg\+xml,/);
+    }
+  });
+
+  it("keeps textures subtle (short, low-asset data URIs)", () => {
+    const t = getTheme("warcraft");
+    expect(t.canvasTexture!.length).toBeLessThan(2000);
+    expect(t.panelTexture!.length).toBeLessThan(2000);
+    expect(t.buttonTexture!.length).toBeLessThan(2000);
+    expect(t.canvasTexture).toContain("feTurbulence");
+  });
+
+  it("leaves every other theme flat-colored", () => {
+    for (const name of THEME_NAMES) {
+      if (name === "warcraft") continue;
+      const t = getTheme(name);
+      expect(t.canvasTexture, `${name}.canvasTexture`).toBeUndefined();
+      expect(t.panelTexture, `${name}.panelTexture`).toBeUndefined();
+      expect(t.buttonTexture, `${name}.buttonTexture`).toBeUndefined();
+    }
+  });
+});
