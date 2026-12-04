@@ -111,3 +111,49 @@ describe("theme persistence (issue #201)", () => {
     expect(loadThemeName()).toBe("modern-dark");
   });
 });
+
+/* Issue #203: Warcraft theme follows the reference screenshot —
+ * light parchment canvas with dark-ink blocks, dark ornate panels,
+ * red-brown buttons with gold borders and light gold text. */
+
+describe("warcraft theme style (issue #203)", () => {
+  const parse = (hex: string) => {
+    const m = hex.match(/^#([0-9a-f]{6})$/i);
+    expect(m, `not a 6-digit hex color: ${hex}`).toBeTruthy();
+    return {
+      r: parseInt(m![1].slice(0, 2), 16),
+      g: parseInt(m![1].slice(2, 4), 16),
+      b: parseInt(m![1].slice(4, 6), 16),
+    };
+  };
+  const lum = (hex: string) => {
+    const { r, g, b } = parse(hex);
+    return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+  };
+
+  it("renders the canvas as light parchment, not dark", () => {
+    const t = getTheme("warcraft");
+    expect(lum(t.canvasBg)).toBeGreaterThan(0.6);
+    expect(lum(t.gridLine)).toBeGreaterThan(0.5);
+  });
+
+  it("reads blocks as dark ink on parchment", () => {
+    const t = getTheme("warcraft");
+    expect(lum(t.blockFill)).toBeGreaterThan(0.6);
+    expect(lum(t.blockText)).toBeLessThan(0.4);
+    expect(lum(t.blockStroke)).toBeLessThan(0.5);
+    expect(lum(t.blockFill)).toBeGreaterThan(lum(t.canvasBg));
+  });
+
+  it("keeps panels dark with gold trim and warm buttons", () => {
+    const t = getTheme("warcraft");
+    expect(lum(t.panelBg)).toBeLessThan(0.25);
+    expect(parse(t.panelBorder).r).toBeGreaterThan(150);
+    expect(parse(t.panelBorder).g).toBeGreaterThan(120);
+    expect(parse(t.panelBorder).b).toBeLessThan(80);
+    expect(parse(t.buttonBg).r).toBeGreaterThan(parse(t.buttonBg).b + 40);
+    expect(lum(t.buttonText)).toBeGreaterThan(0.7);
+    expect(lum(t.inputBg)).toBeGreaterThan(0.6);
+    expect(lum(t.inputText)).toBeLessThan(0.4);
+  });
+});
