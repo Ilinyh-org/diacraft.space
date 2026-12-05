@@ -17,6 +17,7 @@ import {
   warcraftCanvasTexture,
   warcraftPanelTexture,
   warcraftButtonTexture,
+  warcraftFrameTexture,
 } from "../theme";
 
 describe("warcraft pronounced textures (issue #203, third pass)", () => {
@@ -60,6 +61,62 @@ describe("warcraft pronounced textures (issue #203, third pass)", () => {
     expect(theme.canvasTexture).toBe(warcraftCanvasTexture);
     expect(theme.panelTexture).toBe(warcraftPanelTexture);
     expect(theme.buttonTexture).toBe(warcraftButtonTexture);
+  });
+});
+
+/* Issue #203, fourth pass: the theme must look like the reference
+ * screenshot — darker aged parchment, a structural carved-frame border
+ * with corner medallions around panels, and buttons with a dark outer
+ * outline plus dark brown label text (not pale text). */
+describe("warcraft fourth pass — reference screenshot fidelity (issue #203)", () => {
+  const uri = (s: string) => decodeURIComponent(s);
+
+  it("panel frame is structural art: carved border with corner medallions", () => {
+    expect(warcraftFrameTexture).toMatch(/^url\("data:image\/svg\+xml,/);
+    const svg = uri(warcraftFrameTexture);
+    // Corner medallions drawn as circles in all four corners.
+    expect((svg.match(/<circle /g) || []).length).toBeGreaterThanOrEqual(4);
+    // Gold trim lines framing the panel interior.
+    expect((svg.match(/stroke='#d9a441'/gi) || []).length)
+      .toBeGreaterThanOrEqual(2);
+  });
+
+  it("warcraft theme wires the frame texture as an optional panel token", () => {
+    const t = getTheme("warcraft");
+    expect(t.panelFrameTexture).toBe(warcraftFrameTexture);
+  });
+
+  it("other themes stay flat (no frame texture)", () => {
+    for (const name of THEME_NAMES) {
+      if (name === "warcraft") continue;
+      expect(getTheme(name).panelFrameTexture).toBeUndefined();
+    }
+  });
+
+  it("button texture has a dark outer outline like carved wood buttons", () => {
+    const svg = uri(warcraftButtonTexture);
+    expect(svg).toMatch(/stroke='#2a1808'/i); // dark carved outline
+  });
+
+  it("warcraft button text is dark brown on gold, not pale", () => {
+    const t = getTheme("warcraft");
+    const m = t.buttonText.match(/^#([0-9a-f]{6})$/i);
+    expect(m).toBeTruthy();
+    const lum =
+      (0.2126 * parseInt(m![1].slice(0, 2), 16) +
+        0.7152 * parseInt(m![1].slice(2, 4), 16) +
+        0.0722 * parseInt(m![1].slice(4, 6), 16)) /
+      255;
+    expect(lum).toBeLessThan(0.3);
+  });
+
+  it("parchment vignette is heavy (strong dark edge)", () => {
+    const svg = uri(warcraftCanvasTexture);
+    const ops = [...svg.matchAll(/stop-opacity='([0-9.]+)'/g)].map((m) =>
+      Number(m[1]),
+    );
+    expect(ops.length).toBeGreaterThan(0);
+    expect(Math.max(...ops)).toBeGreaterThanOrEqual(0.7);
   });
 });
 
@@ -277,7 +334,6 @@ describe("warcraft theme style (issue #203)", () => {
     expect(parse(t.panelBorder).g).toBeGreaterThan(120);
     expect(parse(t.panelBorder).b).toBeLessThan(80);
     expect(parse(t.buttonBg).r).toBeGreaterThan(parse(t.buttonBg).b + 40);
-    expect(lum(t.buttonText)).toBeGreaterThan(0.7);
     expect(lum(t.inputBg)).toBeGreaterThan(0.6);
     expect(lum(t.inputText)).toBeLessThan(0.4);
   });

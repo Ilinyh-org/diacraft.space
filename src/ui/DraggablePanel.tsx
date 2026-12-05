@@ -231,10 +231,20 @@ export function DraggablePanel({ theme, initialPosition, width, storageKey, cent
       height: window.innerHeight,
     }),
     background: theme.panelBg,
-    // Issue #203: optional theme panel texture.
+    // Issue #203: optional theme panel texture; fourth pass adds an
+    // ornamental carved frame drawn as a border-image with corner
+    // medallions.
     backgroundImage: theme.panelTexture,
-    border: `1px solid ${theme.panelBorder}`,
-    borderRadius: theme.panelRadius,
+    ...(theme.panelFrameTexture
+      ? {
+          border: '14px solid transparent',
+          borderImage: `${theme.panelFrameTexture} 18 fill stretch`,
+          borderRadius: 0,
+        }
+      : {
+          border: `1px solid ${theme.panelBorder}`,
+          borderRadius: theme.panelRadius,
+        }),
     boxShadow: dragging
       ? `0 6px 16px ${theme.panelShadow}`
       : `0 2px 6px ${theme.panelShadow}`,

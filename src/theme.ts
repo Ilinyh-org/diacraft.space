@@ -66,6 +66,10 @@ export type Theme = {
   canvasTexture?: string;
   panelTexture?: string;
   buttonTexture?: string;
+  // Issue #203 fourth pass: optional ornamental frame (CSS border-image
+  // value). Drawn around panels as a carved border with corner ornaments;
+  // undefined means a plain colored border.
+  panelFrameTexture?: string;
 };
 
 export const modernDarkTheme: Theme = {
@@ -182,13 +186,10 @@ export const starcraftTheme: Theme = {
 };
 
 // Fantasy-inspired interface, rich colors, ornamental details.
-// Third pass on issue #203: the earlier noise overlays were too subtle —
-// the theme still read as "just colored menus". The textures below are now
-// pronounced, structural art drawn directly into the SVG data URIs:
-// - canvas: aged parchment with ink blotches and a dark vignette edge;
-// - panels: real vertical wood planks with dark seams and grain;
-// - buttons: beveled gold-bronze plates with hammered-metal grain.
-// All inline SVG, no external assets; every other theme stays flat.
+// Fourth pass on issue #203 (reference screenshot): darker aged parchment
+// with a heavy vignette, an ornamental carved-wood frame with corner
+// medallions around panels (border-image), and buttons with a dark carved
+// outline and dark brown labels. All inline SVG, no external assets.
 
 const svgUri = (svg: string) =>
   `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
@@ -197,7 +198,7 @@ export const warcraftCanvasTexture = svgUri(
   `<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'>` +
     `<defs>` +
     `<filter id='grain'><feTurbulence type='fractalNoise' baseFrequency='0.04 0.06' numOctaves='4' seed='7'/><feColorMatrix values='0 0 0 0 0.42 0 0 0 0 0.30 0 0 0 0 0.12 0 0 0 0.35 0'/></filter>` +
-    `<radialGradient id='vig' cx='50%' cy='50%' r='72%'><stop offset='55%' stop-color='#3a220a' stop-opacity='0'/><stop offset='100%' stop-color='#3a220a' stop-opacity='0.55'/></radialGradient>` +
+    `<radialGradient id='vig' cx='50%' cy='50%' r='72%'><stop offset='55%' stop-color='#3a220a' stop-opacity='0'/><stop offset='100%' stop-color='#241203' stop-opacity='0.78'/></radialGradient>` +
     `</defs>` +
     `<rect width='300' height='300' filter='url(#grain)'/>` +
     `<ellipse cx='70' cy='60' rx='46' ry='30' fill='#8a6428' opacity='0.30'/>` +
@@ -231,15 +232,44 @@ export const warcraftButtonTexture = svgUri(
   `<svg xmlns='http://www.w3.org/2000/svg' width='160' height='120'>` +
     `<defs>` +
     `<linearGradient id='bevel' x1='0' y1='0' x2='0' y2='1'>` +
-    `<stop offset='0' stop-color='#d9a441'/><stop offset='0.45' stop-color='#a06a24'/><stop offset='1' stop-color='#5a340e'/>` +
+    `<stop offset='0' stop-color='#e8b95a'/><stop offset='0.4' stop-color='#c9985a'/><stop offset='0.75' stop-color='#96652a'/><stop offset='1' stop-color='#6a4314'/>` +
     `</linearGradient>` +
-    `<filter id='metal'><feTurbulence type='fractalNoise' baseFrequency='0.5' numOctaves='2' seed='4'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 0.85 0 0 0 0 0.4 0 0 0 0.18 0'/></filter>` +
+    `<filter id='metal'><feTurbulence type='fractalNoise' baseFrequency='0.5' numOctaves='2' seed='4'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 0.85 0 0 0 0 0.4 0 0 0 0.15 0'/></filter>` +
     `</defs>` +
     `<rect width='160' height='120' fill='url(#bevel)'/>` +
     `<rect width='160' height='120' filter='url(#metal)'/>` +
-    `<rect x='2' y='2' width='156' height='116' fill='none' stroke='#f2cf7a' stroke-opacity='0.7' stroke-width='2'/>` +
-    `<rect x='0' y='0' width='160' height='5' fill='#f2cf7a' opacity='0.5'/>` +
-    `<rect x='0' y='115' width='160' height='5' fill='#3a2208' opacity='0.6'/>` +
+    // dark carved outer outline
+    `<rect x='1' y='1' width='158' height='118' fill='none' stroke='#2a1808' stroke-width='4'/>` +
+    // gold pinstripe inside the outline
+    `<rect x='6' y='6' width='148' height='108' fill='none' stroke='#f2cf7a' stroke-opacity='0.8' stroke-width='2'/>` +
+    // top highlight and bottom shade bands for a strong bevel
+    `<rect x='4' y='4' width='152' height='8' fill='#f7df9a' opacity='0.7'/>` +
+    `<rect x='4' y='108' width='152' height='8' fill='#4a2c0a' opacity='0.7'/>` +
+    `</svg>`,
+);
+
+// Issue #203 fourth pass: ornamental carved-wood frame used as a CSS
+// border-image around panels — dark timber with gold trim and a bronze
+// medallion pinned in every corner, like the reference screenshot.
+export const warcraftFrameTexture = svgUri(
+  `<svg xmlns='http://www.w3.org/2000/svg' width='72' height='72'>` +
+    `<rect width='72' height='72' fill='#3a2410'/>` +
+    `<rect width='72' height='72' fill='none' stroke='#1a0e04' stroke-width='2'/>` +
+    // gold trim lines framing the panel interior
+    `<rect x='14' y='14' width='44' height='44' fill='none' stroke='#d9a441' stroke-width='2'/>` +
+    `<rect x='18' y='18' width='36' height='36' fill='none' stroke='#8a5c1c' stroke-width='1'/>` +
+    `<rect x='24' y='24' width='24' height='24' fill='none' stroke='#d9a441' stroke-width='1'/>` +
+    // carved shading between rim and interior
+    `<rect x='10' y='10' width='52' height='52' fill='none' stroke='#241408' stroke-width='3'/>` +
+    // bronze medallions pinned in all four corners
+    `<circle cx='12' cy='12' r='8' fill='#b8862e' stroke='#5a340e' stroke-width='2'/>` +
+    `<circle cx='60' cy='12' r='8' fill='#b8862e' stroke='#5a340e' stroke-width='2'/>` +
+    `<circle cx='12' cy='60' r='8' fill='#b8862e' stroke='#5a340e' stroke-width='2'/>` +
+    `<circle cx='60' cy='60' r='8' fill='#b8862e' stroke='#5a340e' stroke-width='2'/>` +
+    `<circle cx='12' cy='12' r='3' fill='#f2cf7a'/>` +
+    `<circle cx='60' cy='12' r='3' fill='#f2cf7a'/>` +
+    `<circle cx='12' cy='60' r='3' fill='#f2cf7a'/>` +
+    `<circle cx='60' cy='60' r='3' fill='#f2cf7a'/>` +
     `</svg>`,
 );
 
@@ -258,7 +288,7 @@ export const warcraftTheme: Theme = {
   panelShadow: 'rgba(0,0,0,0.8)',
   buttonBg: '#6a3018',
   buttonBorder: '#c8a028',
-  buttonText: '#f0dfb8',
+  buttonText: '#3a2408',
   buttonTextDisabled: '#8a7550',
   buttonBgDisabled: '#2a2015',
   deleteButton: '#a02010',
@@ -268,7 +298,7 @@ export const warcraftTheme: Theme = {
   inputText: '#3a2408',
   divider: '#4a3420',
   fontFamily: 'Georgia, "Times New Roman", serif',
-  panelBorder: '#c8a028',
+  panelBorder: '#d9a441',
   panelRadius: 4,
   buttonRadius: 3,
   nodeCornerRadius: 2,
@@ -277,6 +307,7 @@ export const warcraftTheme: Theme = {
   canvasTexture: warcraftCanvasTexture,
   panelTexture: warcraftPanelTexture,
   buttonTexture: warcraftButtonTexture,
+  panelFrameTexture: warcraftFrameTexture,
 };
 
 // Classic fantasy strategy aesthetic: parchment, stone, wood, frames.
