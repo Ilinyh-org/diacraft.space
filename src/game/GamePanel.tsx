@@ -310,6 +310,10 @@ export function GamePanel({
         // Issue #171: signs and boxes render as their own square types.
         const isSign = signAt(level, x, y) != null;
         const isBox = boxAt(level, x, y) != null;
+        // Issue #203 sixth pass: gold-plate cells (plain squares, signs
+        // and boxes) get the theme's plate texture; flat-colored walls,
+        // goals and doors stay untextured so their colors read clearly.
+        const isPlate = !isWall && !isGoal && !isDoor;
         cells.push(
           <div
             key={`${x},${y}`}
@@ -326,6 +330,7 @@ export function GamePanel({
                     : isSign || isBox
                       ? theme.buttonBg
                       : theme.blockFill,
+              backgroundImage: isPlate ? theme.blockTexture : undefined,
               color: isGoal || isDoor ? '#ffffff' : theme.blockText,
               display: 'flex',
               alignItems: 'center',

@@ -1,4 +1,4 @@
-import { describe, expect, it, beforeEach, cleanup } from 'vitest';
+import { describe, expect, it, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { GamePanel } from '../GamePanel';
 import { getTheme } from '../../theme';
@@ -11,7 +11,6 @@ import type { BlockData, ArrowData } from '../../canvas/types';
  * untouched, and themes without a block texture stay flat. */
 
 beforeEach(() => {
-  cleanup();
   window.localStorage.clear();
 });
 
@@ -58,6 +57,14 @@ function boardCells(): HTMLElement[] {
   ) as HTMLElement[];
 }
 
+/** jsdom normalizes inline colors to `rgb(r, g, b)` strings. */
+function rgb(hex: string): string {
+  const m = hex.match(/^#(..)(..)(..)$/);
+  if (!m) throw new Error(`not a hex color: ${hex}`);
+  const [r, g, b] = m.slice(1).map((h) => parseInt(h, 16));
+  return `rgb(${r}, ${g}, ${b})`;
+}
+
 describe('warcraft game board gold plate cells (issue #203 sixth pass)', () => {
   it('renders the gold plate texture on plain board cells', () => {
     const theme = getTheme('warcraft');
@@ -74,9 +81,9 @@ describe('warcraft game board gold plate cells (issue #203 sixth pass)', () => {
     // every textured cell is one of the gold plate surfaces
     // (plain blockFill or the sign/box buttonBg plates)
     for (const c of textured) {
+      const bg = c.style.backgroundColor;
       const isPlateSurface =
-        c.style.background === theme.blockFill ||
-        c.style.background === theme.buttonBg;
+        bg === rgb(theme.blockFill) || bg === rgb(theme.buttonBg);
       expect(isPlateSurface).toBe(true);
     }
   });
@@ -93,10 +100,11 @@ describe('warcraft game board gold plate cells (issue #203 sixth pass)', () => {
     // the goal cell exists on level 1 and must stay flat green
     expect(flat.length).toBeGreaterThan(0);
     for (const c of flat) {
+      const bg = c.style.backgroundColor;
       expect(
-        c.style.background === theme.blockStroke ||
-          c.style.background === theme.runHighlight ||
-          c.style.background === theme.selection,
+        bg === rgb(theme.blockStroke) ||
+          bg === rgb(theme.runHighlight) ||
+          bg === rgb(theme.selection),
       ).toBe(true);
     }
   });

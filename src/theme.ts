@@ -66,6 +66,11 @@ export type Theme = {
   canvasTexture?: string;
   panelTexture?: string;
   buttonTexture?: string;
+  // Issue #203 sixth pass: gold plate texture for DOM surfaces that use
+  // blockFill as their background (game board cells), and Konva gradient
+  // stops so flowchart blocks render as beveled gold plates.
+  blockTexture?: string;
+  blockGradientStops?: [number, string][];
   // Issue #203 fourth pass: optional ornamental frame (CSS border-image
   // value). Drawn around panels as a carved border with corner ornaments;
   // undefined means a plain colored border.
@@ -186,31 +191,31 @@ export const starcraftTheme: Theme = {
 };
 
 // Fantasy-inspired interface, rich colors, ornamental details.
-// Fifth pass on issue #203 (latest reference comparison): the whole app
-// sits on a DARK grey-blue stone background (parchment is reserved for
-// the flowchart sheet and blocks), and buttons are dark carved wood
-// with a gold trim outline and pale gold labels, like the reference UI.
+// Sixth pass on issue #203 (latest reference comparison): the reference
+// is the classic Warcraft gold-plate UI — a near-black navy surround
+// with stacked gold beveled plates separated by dark grooves. Every big
+// surface (flowchart blocks, game board cells, buttons) is now a gold
+// plate; the app chrome stays near-black navy stone.
 
 const svgUri = (svg: string) =>
   `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 
-// Issue #203 fifth pass: the canvas is grey-blue stone (the app chrome
-// around the parchment "sheet" of blocks): rough noise, chipped cracks
-// and a heavy dark vignette like the reference background.
+// Issue #203 sixth pass: the canvas is near-black navy stone like the
+// reference surround: dark chips, faint grain and a heavy vignette.
 export const warcraftCanvasTexture = svgUri(
   `<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'>` +
     `<defs>` +
-    `<filter id='grain'><feTurbulence type='fractalNoise' baseFrequency='0.05 0.08' numOctaves='4' seed='7'/><feColorMatrix values='0 0 0 0 0.62 0 0 0 0 0.66 0 0 0 0 0.70 0 0 0 0.30 0'/></filter>` +
-    `<radialGradient id='vig' cx='50%' cy='50%' r='72%'><stop offset='55%' stop-color='#10141a' stop-opacity='0'/><stop offset='100%' stop-color='#0a0d12' stop-opacity='0.8'/></radialGradient>` +
+    `<filter id='grain'><feTurbulence type='fractalNoise' baseFrequency='0.05 0.08' numOctaves='4' seed='7'/><feColorMatrix values='0 0 0 0 0.40 0 0 0 0 0.44 0 0 0 0 0.52 0 0 0 0.22 0'/></filter>` +
+    `<radialGradient id='vig' cx='50%' cy='50%' r='72%'><stop offset='55%' stop-color='#05070c' stop-opacity='0'/><stop offset='100%' stop-color='#04050a' stop-opacity='0.85'/></radialGradient>` +
     `</defs>` +
-    `<rect width='300' height='300' fill='#2e3338'/>` +
+    `<rect width='300' height='300' fill='#181a20'/>` +
     `<rect width='300' height='300' filter='url(#grain)'/>` +
-    `<ellipse cx='70' cy='60' rx='46' ry='30' fill='#3c434a' opacity='0.40'/>` +
-    `<ellipse cx='210' cy='110' rx='60' ry='40' fill='#454d55' opacity='0.32'/>` +
-    `<ellipse cx='120' cy='230' rx='55' ry='34' fill='#262b31' opacity='0.45'/>` +
-    `<ellipse cx='250' cy='250' rx='40' ry='26' fill='#3a4148' opacity='0.30'/>` +
-    `<ellipse cx='30' cy='160' rx='26' ry='44' fill='#22272d' opacity='0.40'/>` +
-    `<ellipse cx='170' cy='40' rx='34' ry='20' fill='#4a525a' opacity='0.25'/>` +
+    `<ellipse cx='70' cy='60' rx='46' ry='30' fill='#20242c' opacity='0.40'/>` +
+    `<ellipse cx='210' cy='110' rx='60' ry='40' fill='#262b34' opacity='0.32'/>` +
+    `<ellipse cx='120' cy='230' rx='55' ry='34' fill='#121419' opacity='0.45'/>` +
+    `<ellipse cx='250' cy='250' rx='40' ry='26' fill='#1e2229' opacity='0.30'/>` +
+    `<ellipse cx='30' cy='160' rx='26' ry='44' fill='#101218' opacity='0.40'/>` +
+    `<ellipse cx='170' cy='40' rx='34' ry='20' fill='#2a2f38' opacity='0.25'/>` +
     `<rect width='300' height='300' fill='url(#vig)'/>` +
     `</svg>`,
 );
@@ -232,26 +237,48 @@ export const warcraftPanelTexture = svgUri(
     `</svg>`,
 );
 
-// Issue #203 fifth pass: buttons are dark carved wood with a gold
-// pinstripe and a deep carved outline — dark faces so pale gold labels
-// read clearly, like the reference toolbar buttons.
+// Issue #203 sixth pass: buttons are beveled GOLD plates — the classic
+// Warcraft button: vertical gold gradient, dark carved outline, inner
+// groove, specular top highlight and hammered gold grain.
 export const warcraftButtonTexture = svgUri(
   `<svg xmlns='http://www.w3.org/2000/svg' width='160' height='120'>` +
     `<defs>` +
     `<linearGradient id='bevel' x1='0' y1='0' x2='0' y2='1'>` +
-    `<stop offset='0' stop-color='#6a3a1c'/><stop offset='0.4' stop-color='#52290f'/><stop offset='0.75' stop-color='#3a1c0a'/><stop offset='1' stop-color='#2a1406'/>` +
+    `<stop offset='0' stop-color='#ecc76e'/><stop offset='0.35' stop-color='#d6b04f'/><stop offset='0.7' stop-color='#bd963c'/><stop offset='1' stop-color='#9a7430'/>` +
     `</linearGradient>` +
-    `<filter id='metal'><feTurbulence type='fractalNoise' baseFrequency='0.5' numOctaves='2' seed='4'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 0.8 0 0 0 0 0.45 0 0 0 0.10 0'/></filter>` +
+    `<filter id='metal'><feTurbulence type='fractalNoise' baseFrequency='0.5' numOctaves='2' seed='4'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 0.85 0 0 0 0 0.5 0 0 0 0.12 0'/></filter>` +
     `</defs>` +
     `<rect width='160' height='120' fill='url(#bevel)'/>` +
     `<rect width='160' height='120' filter='url(#metal)'/>` +
     // dark carved outer outline
-    `<rect x='1' y='1' width='158' height='118' fill='none' stroke='#2a1808' stroke-width='4'/>` +
-    // gold pinstripe inside the outline
-    `<rect x='6' y='6' width='148' height='108' fill='none' stroke='#d9a441' stroke-opacity='0.9' stroke-width='2'/>` +
-    // subtle top highlight and bottom shade for a wooden bevel
-    `<rect x='4' y='4' width='152' height='8' fill='#8a5528' opacity='0.6'/>` +
-    `<rect x='4' y='108' width='152' height='8' fill='#1a0c04' opacity='0.7'/>` +
+    `<rect x='2' y='2' width='156' height='116' fill='none' stroke='#241503' stroke-width='4'/>` +
+    // inner groove separating rim from face
+    `<rect x='7' y='7' width='146' height='106' fill='none' stroke='#7a5a1e' stroke-width='2' stroke-opacity='0.7'/>` +
+    // specular top highlight and bottom shade for the plate bevel
+    `<rect x='6' y='4' width='148' height='7' fill='#f6dd96' opacity='0.55'/>` +
+    `<rect x='6' y='108' width='148' height='9' fill='#5a3f12' opacity='0.6'/>` +
+    `</svg>`,
+);
+
+// Issue #203 sixth pass: gold plate texture for the game board cells
+// (the DOM surface painted with blockFill). Every cell is a small
+// beveled gold plate; the dark outline between cells forms the grooves
+// of the reference grid.
+export const warcraftBlockTexture = svgUri(
+  `<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'>` +
+    `<defs>` +
+    `<linearGradient id='plate' x1='0' y1='0' x2='0' y2='1'>` +
+    `<stop offset='0' stop-color='#e6c377'/><stop offset='0.25' stop-color='#d4ad5c'/><stop offset='0.6' stop-color='#c9a25a'/><stop offset='1' stop-color='#a37a33'/>` +
+    `</linearGradient>` +
+    `<filter id='grain'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' seed='3'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 0.9 0 0 0 0 0.6 0 0 0 0.08 0'/></filter>` +
+    `</defs>` +
+    `<rect width='40' height='40' fill='url(#plate)'/>` +
+    `<rect width='40' height='40' filter='url(#grain)'/>` +
+    // dark groove outline around every plate
+    `<rect x='1' y='1' width='38' height='38' fill='none' stroke='#241503' stroke-width='2'/>` +
+    // specular top edge and bottom shade of the bevel
+    `<rect x='3' y='2' width='34' height='3' fill='#f2dc9a' opacity='0.7'/>` +
+    `<rect x='3' y='34' width='34' height='4' fill='#6a4c1a' opacity='0.7'/>` +
     `</svg>`,
 );
 
@@ -282,27 +309,28 @@ export const warcraftFrameTexture = svgUri(
 
 export const warcraftTheme: Theme = {
   name: 'warcraft',
-  canvasBg: '#2e3338',
-  gridLine: '#3a4048',
-  blockFill: '#f2e4bf',
-  blockStroke: '#5a3a14',
-  blockText: '#3a2408',
-  selection: '#c8a028',
-  arrow: '#3a2408',
-  arrowSelected: '#c8a028',
+  // Sixth pass (issue #203): near-black navy surround, gold plates.
+  canvasBg: '#181a20',
+  gridLine: '#262019',
+  blockFill: '#c9a25a',
+  blockStroke: '#3a2008',
+  blockText: '#2b1908',
+  selection: '#ffe08a',
+  arrow: '#c8a050',
+  arrowSelected: '#ffd76b',
   runHighlight: '#4a7a2a',
-  panelBg: '#241a12',
+  panelBg: '#1c1410',
   panelShadow: 'rgba(0,0,0,0.8)',
-  buttonBg: '#52290f',
-  buttonBorder: '#d9a441',
-  buttonText: '#f2dfae',
-  buttonTextDisabled: '#9a8560',
-  buttonBgDisabled: '#3a2010',
+  buttonBg: '#c79f3c',
+  buttonBorder: '#3a2008',
+  buttonText: '#241505',
+  buttonTextDisabled: '#7a6540',
+  buttonBgDisabled: '#8a6a30',
   deleteButton: '#a02010',
   editButton: '#e8c040',
   addButton: '#4a7a2a',
-  inputBg: '#f2e4bf',
-  inputText: '#3a2408',
+  inputBg: '#1c1206',
+  inputText: '#e8d9a8',
   divider: '#4a3420',
   fontFamily: 'Georgia, "Times New Roman", serif',
   panelBorder: '#d9a441',
@@ -314,6 +342,12 @@ export const warcraftTheme: Theme = {
   canvasTexture: warcraftCanvasTexture,
   panelTexture: warcraftPanelTexture,
   buttonTexture: warcraftButtonTexture,
+  blockTexture: warcraftBlockTexture,
+  blockGradientStops: [
+    [0, '#e2c06a'],
+    [0.55, '#c9a25a'],
+    [1, '#9a7430'],
+  ],
   panelFrameTexture: warcraftFrameTexture,
 };
 
