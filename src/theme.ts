@@ -186,27 +186,31 @@ export const starcraftTheme: Theme = {
 };
 
 // Fantasy-inspired interface, rich colors, ornamental details.
-// Fourth pass on issue #203 (reference screenshot): darker aged parchment
-// with a heavy vignette, an ornamental carved-wood frame with corner
-// medallions around panels (border-image), and buttons with a dark carved
-// outline and dark brown labels. All inline SVG, no external assets.
+// Fifth pass on issue #203 (latest reference comparison): the whole app
+// sits on a DARK grey-blue stone background (parchment is reserved for
+// the flowchart sheet and blocks), and buttons are dark carved wood
+// with a gold trim outline and pale gold labels, like the reference UI.
 
 const svgUri = (svg: string) =>
   `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 
+// Issue #203 fifth pass: the canvas is grey-blue stone (the app chrome
+// around the parchment "sheet" of blocks): rough noise, chipped cracks
+// and a heavy dark vignette like the reference background.
 export const warcraftCanvasTexture = svgUri(
   `<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'>` +
     `<defs>` +
-    `<filter id='grain'><feTurbulence type='fractalNoise' baseFrequency='0.04 0.06' numOctaves='4' seed='7'/><feColorMatrix values='0 0 0 0 0.42 0 0 0 0 0.30 0 0 0 0 0.12 0 0 0 0.35 0'/></filter>` +
-    `<radialGradient id='vig' cx='50%' cy='50%' r='72%'><stop offset='55%' stop-color='#3a220a' stop-opacity='0'/><stop offset='100%' stop-color='#241203' stop-opacity='0.78'/></radialGradient>` +
+    `<filter id='grain'><feTurbulence type='fractalNoise' baseFrequency='0.05 0.08' numOctaves='4' seed='7'/><feColorMatrix values='0 0 0 0 0.62 0 0 0 0 0.66 0 0 0 0 0.70 0 0 0 0.30 0'/></filter>` +
+    `<radialGradient id='vig' cx='50%' cy='50%' r='72%'><stop offset='55%' stop-color='#10141a' stop-opacity='0'/><stop offset='100%' stop-color='#0a0d12' stop-opacity='0.8'/></radialGradient>` +
     `</defs>` +
+    `<rect width='300' height='300' fill='#2e3338'/>` +
     `<rect width='300' height='300' filter='url(#grain)'/>` +
-    `<ellipse cx='70' cy='60' rx='46' ry='30' fill='#8a6428' opacity='0.30'/>` +
-    `<ellipse cx='210' cy='110' rx='60' ry='40' fill='#9a7434' opacity='0.25'/>` +
-    `<ellipse cx='120' cy='230' rx='55' ry='34' fill='#7a5420' opacity='0.30'/>` +
-    `<ellipse cx='250' cy='250' rx='40' ry='26' fill='#8a6428' opacity='0.22'/>` +
-    `<ellipse cx='30' cy='160' rx='26' ry='44' fill='#6a4818' opacity='0.25'/>` +
-    `<ellipse cx='170' cy='40' rx='34' ry='20' fill='#a08040' opacity='0.20'/>` +
+    `<ellipse cx='70' cy='60' rx='46' ry='30' fill='#3c434a' opacity='0.40'/>` +
+    `<ellipse cx='210' cy='110' rx='60' ry='40' fill='#454d55' opacity='0.32'/>` +
+    `<ellipse cx='120' cy='230' rx='55' ry='34' fill='#262b31' opacity='0.45'/>` +
+    `<ellipse cx='250' cy='250' rx='40' ry='26' fill='#3a4148' opacity='0.30'/>` +
+    `<ellipse cx='30' cy='160' rx='26' ry='44' fill='#22272d' opacity='0.40'/>` +
+    `<ellipse cx='170' cy='40' rx='34' ry='20' fill='#4a525a' opacity='0.25'/>` +
     `<rect width='300' height='300' fill='url(#vig)'/>` +
     `</svg>`,
 );
@@ -228,23 +232,26 @@ export const warcraftPanelTexture = svgUri(
     `</svg>`,
 );
 
+// Issue #203 fifth pass: buttons are dark carved wood with a gold
+// pinstripe and a deep carved outline — dark faces so pale gold labels
+// read clearly, like the reference toolbar buttons.
 export const warcraftButtonTexture = svgUri(
   `<svg xmlns='http://www.w3.org/2000/svg' width='160' height='120'>` +
     `<defs>` +
     `<linearGradient id='bevel' x1='0' y1='0' x2='0' y2='1'>` +
-    `<stop offset='0' stop-color='#e8b95a'/><stop offset='0.4' stop-color='#c9985a'/><stop offset='0.75' stop-color='#96652a'/><stop offset='1' stop-color='#6a4314'/>` +
+    `<stop offset='0' stop-color='#6a3a1c'/><stop offset='0.4' stop-color='#52290f'/><stop offset='0.75' stop-color='#3a1c0a'/><stop offset='1' stop-color='#2a1406'/>` +
     `</linearGradient>` +
-    `<filter id='metal'><feTurbulence type='fractalNoise' baseFrequency='0.5' numOctaves='2' seed='4'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 0.85 0 0 0 0 0.4 0 0 0 0.15 0'/></filter>` +
+    `<filter id='metal'><feTurbulence type='fractalNoise' baseFrequency='0.5' numOctaves='2' seed='4'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 0.8 0 0 0 0 0.45 0 0 0 0.10 0'/></filter>` +
     `</defs>` +
     `<rect width='160' height='120' fill='url(#bevel)'/>` +
     `<rect width='160' height='120' filter='url(#metal)'/>` +
     // dark carved outer outline
     `<rect x='1' y='1' width='158' height='118' fill='none' stroke='#2a1808' stroke-width='4'/>` +
     // gold pinstripe inside the outline
-    `<rect x='6' y='6' width='148' height='108' fill='none' stroke='#f2cf7a' stroke-opacity='0.8' stroke-width='2'/>` +
-    // top highlight and bottom shade bands for a strong bevel
-    `<rect x='4' y='4' width='152' height='8' fill='#f7df9a' opacity='0.7'/>` +
-    `<rect x='4' y='108' width='152' height='8' fill='#4a2c0a' opacity='0.7'/>` +
+    `<rect x='6' y='6' width='148' height='108' fill='none' stroke='#d9a441' stroke-opacity='0.9' stroke-width='2'/>` +
+    // subtle top highlight and bottom shade for a wooden bevel
+    `<rect x='4' y='4' width='152' height='8' fill='#8a5528' opacity='0.6'/>` +
+    `<rect x='4' y='108' width='152' height='8' fill='#1a0c04' opacity='0.7'/>` +
     `</svg>`,
 );
 
@@ -275,22 +282,22 @@ export const warcraftFrameTexture = svgUri(
 
 export const warcraftTheme: Theme = {
   name: 'warcraft',
-  canvasBg: '#e6d5ac',
-  gridLine: '#d2bf95',
+  canvasBg: '#2e3338',
+  gridLine: '#3a4048',
   blockFill: '#f2e4bf',
   blockStroke: '#5a3a14',
   blockText: '#3a2408',
   selection: '#c8a028',
-  arrow: '#5a3a14',
+  arrow: '#3a2408',
   arrowSelected: '#c8a028',
   runHighlight: '#4a7a2a',
   panelBg: '#241a12',
   panelShadow: 'rgba(0,0,0,0.8)',
-  buttonBg: '#6a3018',
-  buttonBorder: '#c8a028',
-  buttonText: '#3a2408',
-  buttonTextDisabled: '#8a7550',
-  buttonBgDisabled: '#2a2015',
+  buttonBg: '#52290f',
+  buttonBorder: '#d9a441',
+  buttonText: '#f2dfae',
+  buttonTextDisabled: '#9a8560',
+  buttonBgDisabled: '#3a2010',
   deleteButton: '#a02010',
   editButton: '#e8c040',
   addButton: '#4a7a2a',
