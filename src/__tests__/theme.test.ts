@@ -98,7 +98,7 @@ describe("warcraft fourth pass — reference screenshot fidelity (issue #203)", 
     expect(svg).toMatch(/stroke='#2a1808'/i); // dark carved outline
   });
 
-  it("warcraft button text is dark brown on gold, not pale", () => {
+  it("warcraft button labels are pale gold on dark wood (fifth pass)", () => {
     const t = getTheme("warcraft");
     const m = t.buttonText.match(/^#([0-9a-f]{6})$/i);
     expect(m).toBeTruthy();
@@ -107,7 +107,7 @@ describe("warcraft fourth pass — reference screenshot fidelity (issue #203)", 
         0.7152 * parseInt(m![1].slice(2, 4), 16) +
         0.0722 * parseInt(m![1].slice(4, 6), 16)) /
       255;
-    expect(lum).toBeLessThan(0.3);
+    expect(lum).toBeGreaterThan(0.7);
   });
 
   it("parchment vignette is heavy (strong dark edge)", () => {
@@ -117,6 +117,73 @@ describe("warcraft fourth pass — reference screenshot fidelity (issue #203)", 
     );
     expect(ops.length).toBeGreaterThan(0);
     expect(Math.max(...ops)).toBeGreaterThanOrEqual(0.7);
+  });
+});
+
+/* Issue #203, fifth pass: the reference shows the whole app sitting on a
+ * DARK stone-grey background (not parchment) with DARK carved-wood
+ * buttons carrying PALE GOLD text — parchment is reserved for the
+ * flowchart sheet and blocks. */
+describe("warcraft fifth pass — dark stone app, dark gold-trimmed buttons", () => {
+  const parse = (hex: string) => {
+    const m = hex.match(/^#([0-9a-f]{6})$/i);
+    expect(m, `not a 6-digit hex color: ${hex}`).toBeTruthy();
+    return {
+      r: parseInt(m![1].slice(0, 2), 16),
+      g: parseInt(m![1].slice(2, 4), 16),
+      b: parseInt(m![1].slice(4, 6), 16),
+    };
+  };
+  const lum = (hex: string) => {
+    const { r, g, b } = parse(hex);
+    return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+  };
+
+  it("canvas background is dark stone, not parchment", () => {
+    const t = getTheme("warcraft");
+    expect(lum(t.canvasBg)).toBeLessThan(0.25);
+    // cool grey-blue stone like the reference, not warm brown
+    const c = parse(t.canvasBg);
+    expect(c.b).toBeGreaterThanOrEqual(c.r);
+  });
+
+  it("grid lines stay subtle on the dark stone canvas", () => {
+    const t = getTheme("warcraft");
+    expect(lum(t.gridLine)).toBeGreaterThan(lum(t.canvasBg));
+    expect(lum(t.gridLine)).toBeLessThan(0.35);
+  });
+
+  it("buttons are dark carved wood with pale gold labels", () => {
+    const t = getTheme("warcraft");
+    expect(lum(t.buttonBg)).toBeLessThan(0.2);
+    expect(lum(t.buttonText)).toBeGreaterThan(0.7);
+    // gold trim border around every button
+    const b = parse(t.buttonBorder);
+    expect(b.r).toBeGreaterThan(150);
+    expect(b.g).toBeGreaterThan(110);
+    expect(b.b).toBeLessThan(90);
+  });
+
+  it("button texture is dark wood with a gold pinstripe", () => {
+    const svg = decodeURIComponent(warcraftButtonTexture);
+    expect(svg).toContain("linearGradient");
+    expect(svg).toMatch(/stop-color='#3a1c0a'/i); // dark wood base
+    expect(svg).toMatch(/stroke='#d9a441'/i); // gold trim
+    expect(svg).toMatch(/stroke='#2a1808'/i); // dark carved outline
+  });
+
+  it("canvas texture is grey stone with noise and a dark vignette", () => {
+    const svg = decodeURIComponent(warcraftCanvasTexture);
+    expect(svg).toContain("feTurbulence");
+    expect(svg).toMatch(/#2e3338/i); // dark stone base fill
+    expect(svg).toContain("radialGradient");
+    expect((svg.match(/<ellipse /g) || []).length).toBeGreaterThanOrEqual(4);
+  });
+
+  it("flowchart blocks stay parchment with dark ink", () => {
+    const t = getTheme("warcraft");
+    expect(lum(t.blockFill)).toBeGreaterThan(0.6);
+    expect(lum(t.blockText)).toBeLessThan(0.4);
   });
 });
 
@@ -313,10 +380,9 @@ describe("warcraft theme style (issue #203)", () => {
     return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
   };
 
-  it("renders the canvas as light parchment, not dark", () => {
+  it("renders the canvas as dark parchment-tinted stone in legacy pass", () => {
     const t = getTheme("warcraft");
-    expect(lum(t.canvasBg)).toBeGreaterThan(0.6);
-    expect(lum(t.gridLine)).toBeGreaterThan(0.5);
+    expect(lum(t.canvasBg)).toBeLessThan(0.3);
   });
 
   it("reads blocks as dark ink on parchment", () => {
