@@ -146,6 +146,17 @@ export function Block({
       : theme.blockStroke;
   const strokeWidth = highlighted || selected ? 3 : 2;
   const fill = theme.blockFill;
+  // Issue #203 sixth pass: themes may replace the flat block fill with a
+  // vertical beveled gradient (fillLinearGradient* props on Konva
+  // shapes) so blocks render as gold plates. Shapes fall back to the
+  // flat fill when the theme defines no stops.
+  const fillProps = theme.blockGradientStops
+    ? {
+        fillLinearGradientStartPoint: { x: 0, y: 0 },
+        fillLinearGradientEndPoint: { x: 0, y: h },
+        fillLinearGradientColorStops: theme.blockGradientStops.flat() as number[],
+      }
+    : { fill };
 
   const handleDragEnd = (e: KonvaEventObject<DragEvent>) => {
     onDragEnd?.(e.target.x(), e.target.y());
@@ -191,7 +202,7 @@ export function Block({
           <Rect
             width={w}
             height={h}
-            fill={fill}
+            {...fillProps}
             stroke={stroke}
             strokeWidth={strokeWidth}
             cornerRadius={theme.nodeCornerRadius}
@@ -203,7 +214,7 @@ export function Block({
           <Line
             points={[w / 2, 0, w, h / 2, w / 2, h, 0, h / 2]}
             closed
-            fill={fill}
+            {...fillProps}
             stroke={stroke}
             strokeWidth={strokeWidth}
           />
@@ -214,7 +225,7 @@ export function Block({
           <Line
             points={[w * 0.2, 0, w, 0, w * 0.8, h, 0, h]}
             closed
-            fill={fill}
+            {...fillProps}
             stroke={stroke}
             strokeWidth={strokeWidth}
           />
@@ -238,7 +249,7 @@ export function Block({
               h / 2,
             ]}
             closed
-            fill={fill}
+            {...fillProps}
             stroke={stroke}
             strokeWidth={strokeWidth}
           />
@@ -250,7 +261,7 @@ export function Block({
             <Rect
               width={w}
               height={h}
-              fill={fill}
+              {...fillProps}
               stroke={stroke}
               strokeWidth={strokeWidth}
               cornerRadius={theme.nodeCornerRadius}
@@ -275,7 +286,7 @@ export function Block({
             y={h / 2}
             radiusX={w / 2}
             radiusY={h / 2}
-            fill={fill}
+            {...fillProps}
             stroke={stroke}
             strokeWidth={strokeWidth}
           />
@@ -287,7 +298,7 @@ export function Block({
             x={w / 2}
             y={h / 2}
             radius={Math.min(w, h) / 2}
-            fill={fill}
+            {...fillProps}
             stroke={stroke}
             strokeWidth={strokeWidth}
           />
