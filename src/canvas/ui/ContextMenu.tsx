@@ -50,8 +50,16 @@ export function ContextMenu({ theme, x, y, items, onClose }: ContextMenuProps) {
         padding: 4,
         background: theme.panelBg,
         backgroundImage: theme.panelTexture,
-        border: `1px solid ${theme.buttonBorder}`,
-        borderRadius: 6,
+        ...(theme.panelFrameTexture
+          ? {
+              border: '14px solid transparent',
+              borderImage: `${theme.panelFrameTexture} 18 fill stretch`,
+              borderRadius: 0,
+            }
+          : {
+              border: `1px solid ${theme.buttonBorder}`,
+              borderRadius: 6,
+            }),
         boxShadow: '0 4px 16px rgba(0, 0, 0, 0.35)',
         display: 'flex',
         flexDirection: 'column',
