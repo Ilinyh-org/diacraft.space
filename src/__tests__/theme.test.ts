@@ -10,9 +10,12 @@ import {
 /* Issue #201: six global visual themes, selection from the movable menu,
  * persisted in localStorage, Modern Dark as the default. */
 
-/* Issue #203, third pass: textures must be pronounced, structural art
- * (wood planks with seams, aged parchment blotches with dark vignette,
- * beveled gold-bronze buttons) — not faint noise overlays. */
+/* Issue #216 rework: the warcraft theme recreates the supplied target
+ * reference — a cohesive fantasy interface with a near-black navy
+ * surround, an ornate carved-wood + gold frame around a warm parchment
+ * canvas, wooden sidebar panels, dark leather/wood buttons with gold
+ * borders, parchment/gold flowchart nodes with dark brown ink, and
+ * thicker dark connectors. The assertions below pin that spec. */
 import {
   warcraftCanvasTexture,
   warcraftPanelTexture,
@@ -21,110 +24,7 @@ import {
   warcraftBlockTexture,
 } from "../theme";
 
-describe("warcraft pronounced textures (issue #203, third pass)", () => {
-  it("exports distinct texture data URIs for canvas, panel and buttons", () => {
-    expect(warcraftCanvasTexture).toMatch(/^url\("data:image\/svg\+xml,/);
-    expect(warcraftPanelTexture).toMatch(/^url\("data:image\/svg\+xml,/);
-    expect(warcraftButtonTexture).toMatch(/^url\("data:image\/svg\+xml,/);
-    const set = new Set([
-      warcraftCanvasTexture,
-      warcraftPanelTexture,
-      warcraftButtonTexture,
-    ]);
-    expect(set.size).toBe(3);
-  });
-
-  it("panel texture draws real wood planks (seam lines + grain)", () => {
-    const uri = decodeURIComponent(warcraftPanelTexture);
-    // several vertical plank seams via <line> or <rect> separators
-    const seams = (uri.match(/<line /g) || []).length;
-    expect(seams).toBeGreaterThanOrEqual(3);
-    expect(uri).toContain("feTurbulence"); // wood grain noise
-    expect(uri).toMatch(/stroke='#1a0e04'/i); // dark seam color
-  });
-
-  it("canvas stone texture has chips and a dark vignette edge", () => {
-    const uri = decodeURIComponent(warcraftCanvasTexture);
-    expect(uri).toContain("feTurbulence");
-    expect((uri.match(/<ellipse /g) || []).length).toBeGreaterThanOrEqual(4);
-    expect(uri).toContain("radialGradient"); // vignette darkening edges
-  });
-
-  it("button texture is a beveled gold-bronze plate, not flat noise", () => {
-    const uri = decodeURIComponent(warcraftButtonTexture);
-    expect(uri).toContain("linearGradient"); // bevel shading
-    expect((uri.match(/<rect /g) || []).length).toBeGreaterThanOrEqual(2);
-    expect(uri).toContain("feTurbulence"); // hammered-metal grain
-  });
-  it("warcraft theme wires the pronounced textures into its tokens", () => {
-    const theme = getTheme("warcraft");
-    expect(theme.canvasTexture).toBe(warcraftCanvasTexture);
-    expect(theme.panelTexture).toBe(warcraftPanelTexture);
-    expect(theme.buttonTexture).toBe(warcraftButtonTexture);
-  });
-});
-
-/* Issue #203, fourth pass: the theme must look like the reference
- * screenshot — darker aged parchment, a structural carved-frame border
- * with corner medallions around panels, and buttons with a dark outer
- * outline plus dark brown label text (not pale text). */
-describe("warcraft fourth pass — reference screenshot fidelity (issue #203)", () => {
-  const uri = (s: string) => decodeURIComponent(s);
-
-  it("panel frame is structural art: carved border with corner medallions", () => {
-    expect(warcraftFrameTexture).toMatch(/^url\("data:image\/svg\+xml,/);
-    const svg = uri(warcraftFrameTexture);
-    // Corner medallions drawn as circles in all four corners.
-    expect((svg.match(/<circle /g) || []).length).toBeGreaterThanOrEqual(4);
-    // Gold trim lines framing the panel interior.
-    expect((svg.match(/stroke='#d9a441'/gi) || []).length)
-      .toBeGreaterThanOrEqual(2);
-  });
-
-  it("warcraft theme wires the frame texture as an optional panel token", () => {
-    const t = getTheme("warcraft");
-    expect(t.panelFrameTexture).toBe(warcraftFrameTexture);
-  });
-
-  it("other themes stay flat (no frame texture)", () => {
-    for (const name of THEME_NAMES) {
-      if (name === "warcraft") continue;
-      expect(getTheme(name).panelFrameTexture).toBeUndefined();
-    }
-  });
-
-  it("button texture has a dark outer outline like carved plate buttons", () => {
-    const svg = uri(warcraftButtonTexture);
-    expect(svg).toMatch(/stroke='#241503'/i); // dark carved outline
-  });
-
-  it("warcraft button labels are dark ink on gold plates (sixth pass)", () => {
-    const t = getTheme("warcraft");
-    const m = t.buttonText.match(/^#([0-9a-f]{6})$/i);
-    expect(m).toBeTruthy();
-    const lum =
-      (0.2126 * parseInt(m![1].slice(0, 2), 16) +
-        0.7152 * parseInt(m![1].slice(2, 4), 16) +
-        0.0722 * parseInt(m![1].slice(4, 6), 16)) /
-      255;
-    expect(lum).toBeLessThan(0.25);
-  });
-
-  it("stone vignette is heavy (strong dark edge)", () => {
-    const svg = uri(warcraftCanvasTexture);
-    const ops = [...svg.matchAll(/stop-opacity='([0-9.]+)'/g)].map((m) =>
-      Number(m[1]),
-    );
-    expect(ops.length).toBeGreaterThan(0);
-    expect(Math.max(...ops)).toBeGreaterThanOrEqual(0.7);
-  });
-});
-
-/* Issue #203, fifth pass: the reference shows the whole app sitting on a
- * DARK background. The sixth pass (rework) replaces the fifth pass's
- * dark-wood buttons with gold plates; the assertions below were updated
- * to the current spec. */
-describe("warcraft fifth pass — dark stone app (updated by sixth pass)", () => {
+describe("warcraft parchment rework (issue #216)", () => {
   const parse = (hex: string) => {
     const m = hex.match(/^#([0-9a-f]{6})$/i);
     expect(m, `not a 6-digit hex color: ${hex}`).toBeTruthy();
@@ -138,84 +38,169 @@ describe("warcraft fifth pass — dark stone app (updated by sixth pass)", () =>
     const { r, g, b } = parse(hex);
     return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
   };
+  const uri = (s: string) => decodeURIComponent(s);
 
-  it("canvas background is near-black navy, not parchment", () => {
+  it("exports distinct texture data URIs for canvas, panel and buttons", () => {
+    expect(warcraftCanvasTexture).toMatch(/^url\("data:image\/svg\+xml,/);
+    expect(warcraftPanelTexture).toMatch(/^url\("data:image\/svg\+xml,/);
+    expect(warcraftButtonTexture).toMatch(/^url\("data:image\/svg\+xml,/);
+    const set = new Set([
+      warcraftCanvasTexture,
+      warcraftPanelTexture,
+      warcraftButtonTexture,
+    ]);
+    expect(set.size).toBe(3);
+  });
+
+  it("canvas is warm parchment paper with grain and aged blotches", () => {
     const t = getTheme("warcraft");
-    expect(lum(t.canvasBg)).toBeLessThan(0.12);
-    // cool navy-black like the reference surround, not warm brown
+    expect(lum(t.canvasBg)).toBeGreaterThan(0.5);
     const c = parse(t.canvasBg);
-    expect(c.b).toBeGreaterThanOrEqual(c.r);
+    expect(c.r).toBeGreaterThan(c.b + 30); // warm gold-tan parchment
+    const svg = uri(warcraftCanvasTexture);
+    expect(svg).toMatch(/#d4a767/i); // measured reference parchment base
+    expect(svg).toContain("feTurbulence"); // paper grain
+    expect((svg.match(/<ellipse /g) || []).length).toBeGreaterThanOrEqual(4); // aged stains
   });
 
-  it("grid lines stay subtle on the dark stone canvas", () => {
+  it("canvas texture stays tileable (no vignette baked into the tile)", () => {
+    const svg = uri(warcraftCanvasTexture);
+    expect(svg).not.toContain("radialGradient");
+  });
+
+  it("surrounds the canvas with an ornate carved-wood and gold frame", () => {
     const t = getTheme("warcraft");
-    expect(lum(t.gridLine)).toBeGreaterThan(lum(t.canvasBg));
-    expect(lum(t.gridLine)).toBeLessThan(0.35);
+    expect(t.canvasFrameTexture).toMatch(/^url\("data:image\/svg\+xml,/);
+    const svg = uri(t.canvasFrameTexture!);
+    // corner medallions plus repeating rivets
+    expect((svg.match(/<circle /g) || []).length).toBeGreaterThanOrEqual(8);
+    expect(svg).toMatch(/stroke='#d9a441'/i); // gold trim band
+    expect(svg).toMatch(/#3a2412/i); // carved wood rim
+    expect(svg).toMatch(/#1a0e04/i); // dark carved outlines
+    // the app outside the frame stays near-black navy like the reference
+    expect(lum(t.canvasSurroundBg!)).toBeLessThan(0.12);
   });
 
-  it("buttons are gold beveled plates with dark ink labels", () => {
+  it("panels are carved wood plaques with seams, grain and ornaments", () => {
     const t = getTheme("warcraft");
-    expect(lum(t.buttonBg)).toBeGreaterThan(0.4);
-    expect(lum(t.buttonBg)).toBeLessThan(0.75);
-    expect(lum(t.buttonText)).toBeLessThan(0.25);
-    // dark carved outline around every button
-    expect(lum(t.buttonBorder)).toBeLessThan(0.25);
+    expect(lum(t.panelBg)).toBeLessThan(0.25);
+    const svg = uri(warcraftPanelTexture);
+    const seams = (svg.match(/<line /g) || []).length;
+    expect(seams).toBeGreaterThanOrEqual(3);
+    expect(svg).toContain("feTurbulence"); // wood grain
+    expect(svg).toMatch(/stroke='#1a0e04'/i); // dark seam color
+    const frame = uri(warcraftFrameTexture);
+    // corner medallions + rivets
+    expect((frame.match(/<circle /g) || []).length).toBeGreaterThanOrEqual(8);
+    // gold trim lines framing the panel interior
+    expect((frame.match(/stroke='#d9a441'/gi) || []).length)
+      .toBeGreaterThanOrEqual(2);
+    expect(t.panelFrameTexture).toBe(warcraftFrameTexture);
   });
 
-  it("button texture is a gold plate with bevel, grain and dark outline", () => {
-    const svg = decodeURIComponent(warcraftButtonTexture);
-    expect(svg).toContain("linearGradient");
-    expect(svg).toMatch(/stop-color='#d6b04f'/i); // gold plate body
-    expect(svg).toMatch(/stroke='#241503'/i); // dark carved outline
-    expect(svg).toContain("feTurbulence"); // hammered gold grain
-  });
-
-  it("canvas texture is near-black navy stone with noise and a vignette", () => {
-    const svg = decodeURIComponent(warcraftCanvasTexture);
-    expect(svg).toContain("feTurbulence");
-    expect(svg).toMatch(/#181a20/i); // near-black navy base fill
-    expect(svg).toContain("radialGradient");
-    expect((svg.match(/<ellipse /g) || []).length).toBeGreaterThanOrEqual(4);
-  });
-
-  it("flowchart blocks are gold plates with dark ink (sixth pass)", () => {
+  it("buttons are dark leather/wood plates with gold borders and pale ink", () => {
     const t = getTheme("warcraft");
-    expect(lum(t.blockFill)).toBeGreaterThan(0.35);
-    expect(lum(t.blockFill)).toBeLessThan(0.75);
-    expect(lum(t.blockText)).toBeLessThan(0.25);
+    expect(lum(t.buttonBg)).toBeLessThan(0.4);
+    expect(parse(t.buttonBg).r).toBeGreaterThan(parse(t.buttonBg).b + 30);
+    expect(lum(t.buttonText)).toBeGreaterThan(0.7);
+    expect(lum(t.buttonBorder)).toBeGreaterThan(0.4);
+    const svg = uri(warcraftButtonTexture);
+    expect(svg).toContain("linearGradient"); // bevel shading
+    expect(svg).toContain("feTurbulence"); // leather/wood grain
+    // NOT the sixth-pass gold plates: the button body stays warm brown
+    expect(svg).not.toMatch(/#d6b04f/i);
+    expect(svg).not.toMatch(/#ecc76e/i);
   });
 
-  it("blocks get a beveled gold gradient (light top, dark bottom)", () => {
+  it("flowchart nodes are parchment/gold materials with dark ink", () => {
     const t = getTheme("warcraft");
-    expect(t.blockGradientStops).toBeDefined();
+    expect(lum(t.blockFill)).toBeGreaterThan(0.5);
+    expect(lum(t.blockText)).toBeLessThan(0.3);
+    expect(lum(t.blockStroke)).toBeLessThan(0.2);
+    // subtle parchment bevel (dimensional, not a hard gold plate)
     const stops = t.blockGradientStops!;
     expect(stops.length).toBeGreaterThanOrEqual(3);
-    expect(stops[0][0]).toBe(0);
-    expect(stops[stops.length - 1][0]).toBe(1);
     const lums = stops.map(([, color]) => lum(color));
-    expect(lums[0] - lums[lums.length - 1]).toBeGreaterThan(0.15);
+    expect(lums[0] - lums[lums.length - 1]).toBeGreaterThan(0.05);
+    expect(lums[0] - lums[lums.length - 1]).toBeLessThan(0.2);
+    // start/end ovals get the warmer gold surface
+    expect(t.startGradientStops).toBeDefined();
+    expect(lum(t.startGradientStops![0][1])).toBeGreaterThan(lums[0]);
+    // condition diamonds get the darker outline
+    expect(lum(t.conditionStroke!)).toBeLessThan(lum(t.blockStroke));
+    // decorative inner border is a mid bronze, not ink-dark
+    expect(lum(t.blockInnerBorder!)).toBeGreaterThan(0.2);
+    expect(lum(t.blockInnerBorder!)).toBeLessThan(0.6);
+    // subtle dimensional drop shadow
+    expect(t.blockShadowColor).toBeDefined();
+    expect(t.blockShadowBlur!).toBeGreaterThanOrEqual(4);
   });
 
-  it("DOM cells get a gold plate texture (gradient + grain + outline)", () => {
-    expect(warcraftBlockTexture).toMatch(/^url\("data:image\/svg\+xml,/);
-    const svg = decodeURIComponent(warcraftBlockTexture);
-    expect(svg).toContain("linearGradient");
-    expect(svg).toContain("feTurbulence");
-    expect(svg).toMatch(/stroke='#241503'/i); // dark groove outline
+  it("connectors are thick dark brown with visible arrowheads", () => {
     const t = getTheme("warcraft");
-    expect(t.blockTexture).toBe(warcraftBlockTexture);
-    expect(svg.length).toBeLessThan(2000);
+    expect(lum(t.arrow)).toBeLessThan(0.25);
+    expect(parse(t.arrow).r).toBeGreaterThan(parse(t.arrow).b + 30);
+    expect(t.arrowStrokeWidth!).toBeGreaterThanOrEqual(3);
+    expect(t.arrowPointerSize!).toBeGreaterThanOrEqual(12);
+    // selection stays clearly visible on the parchment field
+    expect(Math.abs(lum(t.selection) - lum(t.canvasBg))).toBeGreaterThan(0.2);
   });
 
-  it("arrows are visible gold on the near-black canvas", () => {
-    const t = getTheme("warcraft");
-    expect(lum(t.arrow)).toBeGreaterThan(lum(t.canvasBg) + 0.2);
-  });
-
-  it("inputs are dark with pale gold text (chat field look)", () => {
+  it("inputs stay dark leather with pale gold ink", () => {
     const t = getTheme("warcraft");
     expect(lum(t.inputBg)).toBeLessThan(0.2);
     expect(lum(t.inputText)).toBeGreaterThan(0.7);
+  });
+
+  it("keeps the destructive action a warm red accent", () => {
+    const t = getTheme("warcraft");
+    const del = parse(t.deleteButton);
+    expect(del.r).toBeGreaterThan(del.b + 40);
+  });
+
+  it("game board cells are parchment plate tiles", () => {
+    const t = getTheme("warcraft");
+    expect(t.blockTexture).toBe(warcraftBlockTexture);
+    const svg = uri(warcraftBlockTexture);
+    expect(svg).toContain("linearGradient");
+    expect(svg).toContain("feTurbulence");
+    expect(svg).toMatch(/stroke='#3a2008'/i); // dark groove outline
+  });
+
+  it("texture data URIs stay compact", () => {
+    const t = getTheme("warcraft");
+    expect(t.canvasTexture!.length).toBeLessThan(2000);
+    expect(t.panelTexture!.length).toBeLessThan(2000);
+    expect(t.buttonTexture!.length).toBeLessThan(2000);
+    expect(t.canvasFrameTexture!.length).toBeLessThan(2500);
+    expect(warcraftBlockTexture.length).toBeLessThan(2000);
+  });
+
+  it("leaves every other theme flat (no textures, frames or new tokens)", () => {
+    for (const name of THEME_NAMES) {
+      if (name === "warcraft") continue;
+      const t = getTheme(name);
+      expect(t.canvasTexture, `${name}.canvasTexture`).toBeUndefined();
+      expect(t.panelTexture, `${name}.panelTexture`).toBeUndefined();
+      expect(t.buttonTexture, `${name}.buttonTexture`).toBeUndefined();
+      expect(t.panelFrameTexture, `${name}.panelFrameTexture`).toBeUndefined();
+      expect(t.canvasFrameTexture, `${name}.canvasFrameTexture`).toBeUndefined();
+      expect(t.canvasSurroundBg, `${name}.canvasSurroundBg`).toBeUndefined();
+      expect(t.blockGradientStops, `${name}.blockGradientStops`).toBeUndefined();
+      expect(t.startGradientStops, `${name}.startGradientStops`).toBeUndefined();
+      expect(t.conditionStroke, `${name}.conditionStroke`).toBeUndefined();
+      expect(t.blockInnerBorder, `${name}.blockInnerBorder`).toBeUndefined();
+      expect(t.blockShadowColor, `${name}.blockShadowColor`).toBeUndefined();
+      expect(t.arrowStrokeWidth, `${name}.arrowStrokeWidth`).toBeUndefined();
+      expect(t.arrowPointerSize, `${name}.arrowPointerSize`).toBeUndefined();
+    }
+  });
+
+  it("wires the parchment textures into the warcraft tokens", () => {
+    const t = getTheme("warcraft");
+    expect(t.canvasTexture).toBe(warcraftCanvasTexture);
+    expect(t.panelTexture).toBe(warcraftPanelTexture);
+    expect(t.buttonTexture).toBe(warcraftButtonTexture);
   });
 });
 
@@ -390,80 +375,5 @@ describe("theme persistence (issue #201)", () => {
     expect(loadThemeName()).toBe("modern-dark");
     localStorage.setItem("block-diagram-theme-v1", "dark");
     expect(loadThemeName()).toBe("modern-dark");
-  });
-});
-
-/* Issue #203: Warcraft theme — early pass kept a dark canvas; the
- * sixth pass turns the big surfaces into gold plates (see below). */
-
-describe("warcraft theme style (issue #203)", () => {
-  const parse = (hex: string) => {
-    const m = hex.match(/^#([0-9a-f]{6})$/i);
-    expect(m, `not a 6-digit hex color: ${hex}`).toBeTruthy();
-    return {
-      r: parseInt(m![1].slice(0, 2), 16),
-      g: parseInt(m![1].slice(2, 4), 16),
-      b: parseInt(m![1].slice(4, 6), 16),
-    };
-  };
-  const lum = (hex: string) => {
-    const { r, g, b } = parse(hex);
-    return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-  };
-
-  it("renders the canvas as dark parchment-tinted stone in legacy pass", () => {
-    const t = getTheme("warcraft");
-    expect(lum(t.canvasBg)).toBeLessThan(0.3);
-  });
-
-  it("reads blocks as gold plates with dark ink (sixth pass)", () => {
-    const t = getTheme("warcraft");
-    expect(lum(t.blockFill)).toBeGreaterThan(0.35);
-    expect(lum(t.blockFill)).toBeLessThan(0.75);
-    expect(lum(t.blockText)).toBeLessThan(0.4);
-    expect(lum(t.blockStroke)).toBeLessThan(0.5);
-    expect(lum(t.blockFill)).toBeGreaterThan(lum(t.canvasBg));
-  });
-
-  it("keeps panels dark with gold trim and warm gold buttons", () => {
-    const t = getTheme("warcraft");
-    expect(lum(t.panelBg)).toBeLessThan(0.25);
-    expect(parse(t.panelBorder).r).toBeGreaterThan(150);
-    expect(parse(t.panelBorder).g).toBeGreaterThan(120);
-    expect(parse(t.panelBorder).b).toBeLessThan(80);
-    expect(parse(t.buttonBg).r).toBeGreaterThan(parse(t.buttonBg).b + 40);
-    expect(lum(t.inputBg)).toBeLessThan(0.2);
-    expect(lum(t.inputText)).toBeGreaterThan(0.7);
-  });
-});
-
-/* Issue #203 second pass: the Warcraft theme layers procedural 2D
- * textures (inline SVG data URIs) over its base colors; every other
- * theme stays flat-colored. */
-
-describe("warcraft theme textures (issue #203)", () => {
-  it("provides canvas, panel and button textures", () => {
-    const t = getTheme("warcraft");
-    for (const token of ["canvasTexture", "panelTexture", "buttonTexture"] as const) {
-      expect(t[token], `warcraft.${token}`).toMatch(/^url\("data:image\/svg\+xml,/);
-    }
-  });
-
-  it("keeps textures subtle (short, low-asset data URIs)", () => {
-    const t = getTheme("warcraft");
-    expect(t.canvasTexture!.length).toBeLessThan(2000);
-    expect(t.panelTexture!.length).toBeLessThan(2000);
-    expect(t.buttonTexture!.length).toBeLessThan(2000);
-    expect(t.canvasTexture).toContain("feTurbulence");
-  });
-
-  it("leaves every other theme flat-colored", () => {
-    for (const name of THEME_NAMES) {
-      if (name === "warcraft") continue;
-      const t = getTheme(name);
-      expect(t.canvasTexture, `${name}.canvasTexture`).toBeUndefined();
-      expect(t.panelTexture, `${name}.panelTexture`).toBeUndefined();
-      expect(t.buttonTexture, `${name}.buttonTexture`).toBeUndefined();
-    }
   });
 });
