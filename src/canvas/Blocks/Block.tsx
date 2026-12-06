@@ -143,20 +143,52 @@ export function Block({
     ? theme.runHighlight
     : selected
       ? theme.selection
-      : theme.blockStroke;
+      : // Issue #216: condition diamonds carry a darker outline.
+        type === 'condition' && theme.conditionStroke
+        ? theme.conditionStroke
+        : theme.blockStroke;
   const strokeWidth = highlighted || selected ? 3 : 2;
   const fill = theme.blockFill;
   // Issue #203 sixth pass: themes may replace the flat block fill with a
   // vertical beveled gradient (fillLinearGradient* props on Konva
   // shapes) so blocks render as gold plates. Shapes fall back to the
-  // flat fill when the theme defines no stops.
-  const fillProps = theme.blockGradientStops
+  // flat fill when the theme defines no stops. Issue #216: start/link
+  // ovals may override those stops with a warmer gold surface.
+  const gradientStops =
+    (type === 'start' || type === 'link') && theme.startGradientStops
+      ? theme.startGradientStops
+      : theme.blockGradientStops;
+  const fillProps = gradientStops
     ? {
         fillLinearGradientStartPoint: { x: 0, y: 0 },
         fillLinearGradientEndPoint: { x: 0, y: h },
-        fillLinearGradientColorStops: theme.blockGradientStops.flat() as number[],
+        fillLinearGradientColorStops: gradientStops.flat() as number[],
       }
     : { fill };
+  // Issue #216: themes may give node shapes a soft dimensional drop
+  // shadow (Konva shadow* props); themes without the token stay flat.
+  const shadowProps = theme.blockShadowColor
+    ? {
+        shadowColor: theme.blockShadowColor,
+        shadowBlur: theme.blockShadowBlur ?? 6,
+        shadowOffset: { x: 2, y: 3 },
+      }
+    : undefined;
+  // Issue #216: decorative inner border for rectangular nodes.
+  const innerBorder =
+    theme.blockInnerBorder && (type === 'action' || type === 'function') ? (
+      <Rect
+        x={5}
+        y={5}
+        width={w - 10}
+        height={h - 10}
+        fill="none"
+        stroke={theme.blockInnerBorder}
+        strokeWidth={1.5}
+        cornerRadius={Math.max(0, theme.nodeCornerRadius - 2)}
+        listening={false}
+      />
+    ) : null;
 
   const handleDragEnd = (e: KonvaEventObject<DragEvent>) => {
     onDragEnd?.(e.target.x(), e.target.y());
@@ -199,14 +231,18 @@ export function Block({
 
       case 'action':
         return (
-          <Rect
-            width={w}
-            height={h}
-            {...fillProps}
-            stroke={stroke}
-            strokeWidth={strokeWidth}
-            cornerRadius={theme.nodeCornerRadius}
-          />
+          <Group>
+            <Rect
+              width={w}
+              height={h}
+              {...fillProps}
+              {...shadowProps}
+              stroke={stroke}
+              strokeWidth={strokeWidth}
+              cornerRadius={theme.nodeCornerRadius}
+            />
+            {innerBorder}
+          </Group>
         );
 
       case 'condition':
@@ -215,6 +251,7 @@ export function Block({
             points={[w / 2, 0, w, h / 2, w / 2, h, 0, h / 2]}
             closed
             {...fillProps}
+            {...shadowProps}
             stroke={stroke}
             strokeWidth={strokeWidth}
           />
@@ -226,6 +263,7 @@ export function Block({
             points={[w * 0.2, 0, w, 0, w * 0.8, h, 0, h]}
             closed
             {...fillProps}
+            {...shadowProps}
             stroke={stroke}
             strokeWidth={strokeWidth}
           />
@@ -250,6 +288,7 @@ export function Block({
             ]}
             closed
             {...fillProps}
+            {...shadowProps}
             stroke={stroke}
             strokeWidth={strokeWidth}
           />
@@ -262,10 +301,12 @@ export function Block({
               width={w}
               height={h}
               {...fillProps}
+              {...shadowProps}
               stroke={stroke}
               strokeWidth={strokeWidth}
               cornerRadius={theme.nodeCornerRadius}
             />
+            {innerBorder}
             <Line
               points={[w * 0.15, 0, w * 0.15, h]}
               stroke={stroke}
@@ -287,6 +328,7 @@ export function Block({
             radiusX={w / 2}
             radiusY={h / 2}
             {...fillProps}
+            {...shadowProps}
             stroke={stroke}
             strokeWidth={strokeWidth}
           />
@@ -299,6 +341,7 @@ export function Block({
             y={h / 2}
             radius={Math.min(w, h) / 2}
             {...fillProps}
+            {...shadowProps}
             stroke={stroke}
             strokeWidth={strokeWidth}
           />

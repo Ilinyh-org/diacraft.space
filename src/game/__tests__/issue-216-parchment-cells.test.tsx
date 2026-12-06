@@ -4,10 +4,9 @@ import { GamePanel } from '../GamePanel';
 import { getTheme } from '../../theme';
 import type { BlockData, ArrowData } from '../../canvas/types';
 
-/* Issue #203 sixth pass: the reference screenshot shows stacked gold
- * plates with dark grooves, so the warcraft game-board cells (the big
- * DOM surface of the theme) must render the theme's gold plate texture
- * as their background image — flat-colored walls/goals/doors are left
+/* Issue #216: the warcraft game-board cells (the big DOM surface of
+ * the theme) render the theme's parchment plate texture as their
+ * background image — flat-colored walls/goals/doors are left
  * untouched, and themes without a block texture stay flat. */
 
 beforeEach(() => {
@@ -65,8 +64,8 @@ function rgb(hex: string): string {
   return `rgb(${r}, ${g}, ${b})`;
 }
 
-describe('warcraft game board gold plate cells (issue #203 sixth pass)', () => {
-  it('renders the gold plate texture on plain board cells', () => {
+describe('warcraft game board parchment plate cells (issue #216)', () => {
+  it('renders the parchment plate texture on plain board cells', () => {
     const theme = getTheme('warcraft');
     const { blocks, arrows } = makeFlowchart();
     render(<GamePanel language="en" theme={theme} blocks={blocks} arrows={arrows} />);
@@ -78,7 +77,7 @@ describe('warcraft game board gold plate cells (issue #203 sixth pass)', () => {
       c.style.backgroundImage.includes('data:image/svg+xml'),
     );
     expect(textured.length).toBeGreaterThan(0);
-    // every textured cell is one of the gold plate surfaces
+    // every textured cell is one of the plate surfaces
     // (plain blockFill or the sign/box buttonBg plates)
     for (const c of textured) {
       const bg = c.style.backgroundColor;
