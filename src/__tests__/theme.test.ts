@@ -172,7 +172,9 @@ describe("warcraft parchment rework (issue #216)", () => {
     expect(t.canvasTexture!.length).toBeLessThan(2000);
     expect(t.panelTexture!.length).toBeLessThan(2000);
     expect(t.buttonTexture!.length).toBeLessThan(2000);
-    expect(t.canvasFrameTexture!.length).toBeLessThan(2500);
+    // the canvas frame is the richest piece (corner medallions,
+    // rivets, chain links, carved grooves) so it gets a larger budget
+    expect(t.canvasFrameTexture!.length).toBeLessThan(4500);
     expect(warcraftBlockTexture.length).toBeLessThan(2000);
   });
 

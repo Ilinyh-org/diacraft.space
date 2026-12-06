@@ -1143,14 +1143,41 @@ const runExport = (
         // two-finger gestures before Konva's touch handlers can zoom the stage.
         touchAction: 'none',
         cursor: isDrawMode ? 'crosshair' : 'grab',
-        background: theme.canvasBg,
+        // Issue #216: framed themes (warcraft rework) show the near-black
+        // navy surround here; the parchment field and ornate frame live
+        // on the overlay below. Plain themes keep their base color.
+        // (backgroundColor longhand on purpose: mixing the background
+        // shorthand with backgroundImage makes React drop the shorthand.)
+        backgroundColor: theme.canvasFrameTexture
+          ? (theme.canvasSurroundBg ?? theme.canvasBg)
+          : theme.canvasBg,
         // Issue #203: themes may layer a 2D texture over the base color.
-        backgroundImage: theme.canvasTexture,
+        // Issue #216: framed themes move that texture onto the parchment
+        // overlay, so the surround stays a plain color.
+        backgroundImage: theme.canvasFrameTexture
+          ? undefined
+          : theme.canvasTexture,
         overflow: 'hidden',
         fontFamily: theme.fontFamily,
         color: theme.buttonText,
       }}
     >
+      {theme.canvasFrameTexture && (
+        <div
+          data-testid="canvas-frame-overlay"
+          style={{
+            position: 'absolute',
+            inset: 20,
+            // The frame is pure decoration: it must never eat pointer
+            // events, and it renders under the Konva stage (DOM order).
+            pointerEvents: 'none',
+            backgroundColor: theme.canvasBg,
+            backgroundImage: theme.canvasTexture,
+            border: '30px solid transparent',
+            borderImage: `${theme.canvasFrameTexture} 60 round`,
+          }}
+        />
+      )}
       <Stage
         ref={stageRef}
         width={size.width}

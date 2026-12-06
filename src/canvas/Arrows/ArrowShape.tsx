@@ -41,14 +41,18 @@ export function ArrowShape({
     : isSelected
       ? theme.arrowSelected
       : theme.arrow;
+  // Issue #216: themes may thicken connectors and enlarge the
+  // arrowheads; the historic defaults stay 2px / 10px.
+  const baseWidth = theme.arrowStrokeWidth ?? 2;
+  const pointerSize = theme.arrowPointerSize ?? 10;
   return (
     <Arrow
       points={pts}
       stroke={color}
       fill={color}
-      strokeWidth={isHighlighted || isSelected ? 3 : 2}
-      pointerLength={10}
-      pointerWidth={10}
+      strokeWidth={isHighlighted || isSelected ? baseWidth + 1 : baseWidth}
+      pointerLength={pointerSize}
+      pointerWidth={pointerSize}
       hitStrokeWidth={20}
       lineJoin="round"
       lineCap="round"

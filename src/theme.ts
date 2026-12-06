@@ -75,6 +75,26 @@ export type Theme = {
   // value). Drawn around panels as a carved border with corner ornaments;
   // undefined means a plain colored border.
   panelFrameTexture?: string;
+  // Issue #216: optional framed-canvas skin. When canvasFrameTexture is
+  // set, the app renders an ornamental border-image ring around the
+  // drawing area (a parchment field), and the app container shows
+  // canvasSurroundBg outside the frame.
+  canvasFrameTexture?: string;
+  canvasSurroundBg?: string;
+  // Issue #216: optional node material tokens. startGradientStops
+  // overrides blockGradientStops on start/link ovals; conditionStroke
+  // darkens unselected condition diamonds; blockInnerBorder draws a
+  // decorative inset line on rectangular nodes; blockShadow* adds a
+  // soft drop shadow to node shapes.
+  startGradientStops?: [number, string][];
+  conditionStroke?: string;
+  blockInnerBorder?: string;
+  blockShadowColor?: string;
+  blockShadowBlur?: number;
+  // Issue #216: connector styling — thicker strokes with clearly
+  // visible arrowheads. Undefined keeps the historic 2px/10px look.
+  arrowStrokeWidth?: number;
+  arrowPointerSize?: number;
 };
 
 export const modernDarkTheme: Theme = {
@@ -190,104 +210,162 @@ export const starcraftTheme: Theme = {
   textShadow: '0 0 6px rgba(77,195,255,0.5)',
 };
 
-// Fantasy-inspired interface, rich colors, ornamental details.
-// Sixth pass on issue #203 (latest reference comparison): the reference
-// is the classic Warcraft gold-plate UI — a near-black navy surround
-// with stacked gold beveled plates separated by dark grooves. Every big
-// surface (flowchart blocks, game board cells, buttons) is now a gold
-// plate; the app chrome stays near-black navy stone.
+// Fantasy strategy-game interface reworked per issue #216 to match the
+// supplied target reference: a near-black navy surround, an ornate
+// carved-wood + gold frame around a warm parchment canvas, wooden
+// panels, leather/wood buttons with gold borders, and parchment/gold
+// flowchart nodes with dark brown ink. All artwork is original SVG.
 
 const svgUri = (svg: string) =>
   `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 
-// Issue #203 sixth pass: the canvas is near-black navy stone like the
-// reference surround: dark chips, faint grain and a heavy vignette.
+// Issue #216: warm parchment paper — a tileable field (no vignette
+// baked into the tile; the aged edges come from the ornate frame ring
+// drawn on top) with fine grain, soft tonal blotches and aged stains.
 export const warcraftCanvasTexture = svgUri(
   `<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'>` +
     `<defs>` +
-    `<filter id='grain'><feTurbulence type='fractalNoise' baseFrequency='0.05 0.08' numOctaves='4' seed='7'/><feColorMatrix values='0 0 0 0 0.40 0 0 0 0 0.44 0 0 0 0 0.52 0 0 0 0.22 0'/></filter>` +
-    `<radialGradient id='vig' cx='50%' cy='50%' r='72%'><stop offset='55%' stop-color='#05070c' stop-opacity='0'/><stop offset='100%' stop-color='#04050a' stop-opacity='0.85'/></radialGradient>` +
+    `<filter id='grain'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='5'/><feColorMatrix values='0 0 0 0 0.85 0 0 0 0 0.68 0 0 0 0 0.38 0 0 0 0.07 0'/></filter>` +
+    `<filter id='blot'><feTurbulence type='fractalNoise' baseFrequency='0.012 0.016' numOctaves='3' seed='9'/><feColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.30 0 0 0 0 0.10 0 0 0 0.10 0'/></filter>` +
     `</defs>` +
-    `<rect width='300' height='300' fill='#181a20'/>` +
+    `<rect width='300' height='300' fill='#d4a767'/>` +
+    `<rect width='300' height='300' filter='url(#blot)'/>` +
     `<rect width='300' height='300' filter='url(#grain)'/>` +
-    `<ellipse cx='70' cy='60' rx='46' ry='30' fill='#20242c' opacity='0.40'/>` +
-    `<ellipse cx='210' cy='110' rx='60' ry='40' fill='#262b34' opacity='0.32'/>` +
-    `<ellipse cx='120' cy='230' rx='55' ry='34' fill='#121419' opacity='0.45'/>` +
-    `<ellipse cx='250' cy='250' rx='40' ry='26' fill='#1e2229' opacity='0.30'/>` +
-    `<ellipse cx='30' cy='160' rx='26' ry='44' fill='#101218' opacity='0.40'/>` +
-    `<ellipse cx='170' cy='40' rx='34' ry='20' fill='#2a2f38' opacity='0.25'/>` +
-    `<rect width='300' height='300' fill='url(#vig)'/>` +
+    `<ellipse cx='60' cy='70' rx='52' ry='34' fill='#b98e4e' opacity='0.16'/>` +
+    `<ellipse cx='220' cy='140' rx='64' ry='42' fill='#c29a5e' opacity='0.14'/>` +
+    `<ellipse cx='110' cy='240' rx='58' ry='36' fill='#b28747' opacity='0.13'/>` +
+    `<ellipse cx='255' cy='255' rx='42' ry='30' fill='#c9a266' opacity='0.16'/>` +
+    `<ellipse cx='35' cy='180' rx='30' ry='46' fill='#c49c60' opacity='0.12'/>` +
+    `<ellipse cx='180' cy='30' rx='36' ry='22' fill='#e2c084' opacity='0.18'/>` +
     `</svg>`,
 );
 
+// Issue #216: the ornate frame around the parchment canvas — carved
+// wood rim with grooves, a gold trim band, repeating rivets on every
+// edge, bronze medallions pinned in the corners with small chain
+// links, and a dark aged edge bleeding into the parchment. Used as a
+// CSS border-image (slice 60, no fill) on the canvas overlay.
+export const warcraftCanvasFrameTexture = svgUri(
+  `<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'>` +
+    `<defs>` +
+    `<filter id='wood'><feTurbulence type='fractalNoise' baseFrequency='0.03 0.22' numOctaves='4' seed='13'/><feColorMatrix values='0 0 0 0 0.30 0 0 0 0 0.17 0 0 0 0 0.05 0 0 0 0.35 0'/></filter>` +
+    `</defs>` +
+    `<rect width='180' height='180' fill='#3a2412'/>` +
+    `<rect width='180' height='180' filter='url(#wood)'/>` +
+    // dark carved outlines around the whole rim
+    `<rect x='3' y='3' width='174' height='174' fill='none' stroke='#1a0e04' stroke-width='5'/>` +
+    `<rect x='16' y='16' width='148' height='148' fill='none' stroke='#1a0e04' stroke-width='4'/>` +
+    // carved highlight inside the outer groove
+    `<rect x='20' y='20' width='140' height='140' fill='none' stroke='#54321a' stroke-width='2'/>` +
+    // gold trim band framing the parchment field
+    `<rect x='42' y='42' width='96' height='96' fill='none' stroke='#d9a441' stroke-width='6'/>` +
+    `<rect x='50' y='50' width='80' height='80' fill='none' stroke='#8a5c1c' stroke-width='2'/>` +
+    // aged dark edge where the frame meets the parchment
+    `<rect x='53' y='53' width='74' height='74' fill='none' stroke='#241405' stroke-width='7' stroke-opacity='0.5'/>` +
+    // rivets repeating along every edge (top, bottom, left, right)
+    `<circle cx='75' cy='29' r='4' fill='#e0b45c' stroke='#5a340e' stroke-width='1.5'/>` +
+    `<circle cx='105' cy='29' r='4' fill='#e0b45c' stroke='#5a340e' stroke-width='1.5'/>` +
+    `<circle cx='75' cy='151' r='4' fill='#e0b45c' stroke='#5a340e' stroke-width='1.5'/>` +
+    `<circle cx='105' cy='151' r='4' fill='#e0b45c' stroke='#5a340e' stroke-width='1.5'/>` +
+    `<circle cx='29' cy='75' r='4' fill='#e0b45c' stroke='#5a340e' stroke-width='1.5'/>` +
+    `<circle cx='29' cy='105' r='4' fill='#e0b45c' stroke='#5a340e' stroke-width='1.5'/>` +
+    `<circle cx='151' cy='75' r='4' fill='#e0b45c' stroke='#5a340e' stroke-width='1.5'/>` +
+    `<circle cx='151' cy='105' r='4' fill='#e0b45c' stroke='#5a340e' stroke-width='1.5'/>` +
+    // bronze medallions pinned in all four corners
+    `<circle cx='30' cy='30' r='13' fill='#b8862e' stroke='#5a340e' stroke-width='3'/>` +
+    `<circle cx='150' cy='30' r='13' fill='#b8862e' stroke='#5a340e' stroke-width='3'/>` +
+    `<circle cx='30' cy='150' r='13' fill='#b8862e' stroke='#5a340e' stroke-width='3'/>` +
+    `<circle cx='150' cy='150' r='13' fill='#b8862e' stroke='#5a340e' stroke-width='3'/>` +
+    `<circle cx='30' cy='30' r='5' fill='#f2cf7a'/>` +
+    `<circle cx='150' cy='30' r='5' fill='#f2cf7a'/>` +
+    `<circle cx='30' cy='150' r='5' fill='#f2cf7a'/>` +
+    `<circle cx='150' cy='150' r='5' fill='#f2cf7a'/>` +
+    // small chain links hanging toward the corners
+    `<circle cx='13' cy='13' r='4' fill='none' stroke='#d9a441' stroke-width='2'/>` +
+    `<circle cx='20' cy='20' r='4' fill='none' stroke='#d9a441' stroke-width='2'/>` +
+    `<circle cx='167' cy='13' r='4' fill='none' stroke='#d9a441' stroke-width='2'/>` +
+    `<circle cx='160' cy='20' r='4' fill='none' stroke='#d9a441' stroke-width='2'/>` +
+    `<circle cx='13' cy='167' r='4' fill='none' stroke='#d9a441' stroke-width='2'/>` +
+    `<circle cx='20' cy='160' r='4' fill='none' stroke='#d9a441' stroke-width='2'/>` +
+    `<circle cx='167' cy='167' r='4' fill='none' stroke='#d9a441' stroke-width='2'/>` +
+    `<circle cx='160' cy='160' r='4' fill='none' stroke='#d9a441' stroke-width='2'/>` +
+    `</svg>`,
+);
+
+// Issue #216: carved wood planks for the sidebar and movable panels —
+// warm dark timber with visible seams and grain, like the reference.
 export const warcraftPanelTexture = svgUri(
   `<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'>` +
     `<defs>` +
-    `<filter id='grain'><feTurbulence type='fractalNoise' baseFrequency='0.012 0.14' numOctaves='4' seed='11'/><feColorMatrix values='0 0 0 0 0.30 0 0 0 0 0.18 0 0 0 0 0.06 0 0 0 0.45 0'/></filter>` +
+    `<filter id='grain'><feTurbulence type='fractalNoise' baseFrequency='0.012 0.14' numOctaves='4' seed='11'/><feColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.21 0 0 0 0 0.07 0 0 0 0.45 0'/></filter>` +
     `</defs>` +
-    `<rect width='200' height='200' fill='#2b1a0c'/>` +
+    `<rect width='200' height='200' fill='#31200f'/>` +
     `<rect width='200' height='200' filter='url(#grain)'/>` +
     `<line x1='40' y1='0' x2='40' y2='200' stroke='#1a0e04' stroke-width='4'/>` +
     `<line x1='84' y1='0' x2='84' y2='200' stroke='#1a0e04' stroke-width='4'/>` +
     `<line x1='132' y1='0' x2='132' y2='200' stroke='#1a0e04' stroke-width='4'/>` +
     `<line x1='176' y1='0' x2='176' y2='200' stroke='#1a0e04' stroke-width='4'/>` +
-    `<line x1='41' y1='0' x2='41' y2='200' stroke='#4a2c10' stroke-width='1'/>` +
-    `<line x1='85' y1='0' x2='85' y2='200' stroke='#4a2c10' stroke-width='1'/>` +
-    `<line x1='133' y1='0' x2='133' y2='200' stroke='#4a2c10' stroke-width='1'/>` +
+    `<line x1='41' y1='0' x2='41' y2='200' stroke='#54321a' stroke-width='1'/>` +
+    `<line x1='85' y1='0' x2='85' y2='200' stroke='#54321a' stroke-width='1'/>` +
+    `<line x1='133' y1='0' x2='133' y2='200' stroke='#54321a' stroke-width='1'/>` +
     `</svg>`,
 );
 
-// Issue #203 sixth pass: buttons are beveled GOLD plates — the classic
-// Warcraft button: vertical gold gradient, dark carved outline, inner
-// groove, specular top highlight and hammered gold grain.
+// Issue #216: buttons are carved wood/leather plates with a bronze
+// groove, specular top highlight, bottom shade and warm grain — part
+// of the same fantasy interface, with the gold edge supplied by the
+// buttonBorder token around them.
 export const warcraftButtonTexture = svgUri(
   `<svg xmlns='http://www.w3.org/2000/svg' width='160' height='120'>` +
     `<defs>` +
     `<linearGradient id='bevel' x1='0' y1='0' x2='0' y2='1'>` +
-    `<stop offset='0' stop-color='#ecc76e'/><stop offset='0.35' stop-color='#d6b04f'/><stop offset='0.7' stop-color='#bd963c'/><stop offset='1' stop-color='#9a7430'/>` +
+    `<stop offset='0' stop-color='#6a4423'/><stop offset='0.45' stop-color='#5a3a1c'/><stop offset='1' stop-color='#3a2410'/>` +
     `</linearGradient>` +
-    `<filter id='metal'><feTurbulence type='fractalNoise' baseFrequency='0.5' numOctaves='2' seed='4'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 0.85 0 0 0 0 0.5 0 0 0 0.12 0'/></filter>` +
+    `<filter id='grain'><feTurbulence type='fractalNoise' baseFrequency='0.35' numOctaves='2' seed='4'/><feColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.27 0 0 0 0 0.08 0 0 0 0.14 0'/></filter>` +
     `</defs>` +
     `<rect width='160' height='120' fill='url(#bevel)'/>` +
-    `<rect width='160' height='120' filter='url(#metal)'/>` +
-    // dark carved outer outline
-    `<rect x='2' y='2' width='156' height='116' fill='none' stroke='#241503' stroke-width='4'/>` +
-    // inner groove separating rim from face
-    `<rect x='7' y='7' width='146' height='106' fill='none' stroke='#7a5a1e' stroke-width='2' stroke-opacity='0.7'/>` +
+    `<rect width='160' height='120' filter='url(#grain)'/>` +
+    // bronze groove separating rim from face
+    `<rect x='6' y='6' width='148' height='108' fill='none' stroke='#8a6a30' stroke-width='1.5' stroke-opacity='0.7'/>` +
     // specular top highlight and bottom shade for the plate bevel
-    `<rect x='6' y='4' width='148' height='7' fill='#f6dd96' opacity='0.55'/>` +
-    `<rect x='6' y='108' width='148' height='9' fill='#5a3f12' opacity='0.6'/>` +
+    `<rect x='6' y='4' width='148' height='7' fill='#a8824a' opacity='0.5'/>` +
+    `<rect x='6' y='107' width='148' height='9' fill='#241405' opacity='0.55'/>` +
+    // gold rivets pinned in the four corners
+    `<circle cx='10' cy='10' r='3' fill='#d9a441' stroke='#5a340e' stroke-width='1'/>` +
+    `<circle cx='150' cy='10' r='3' fill='#d9a441' stroke='#5a340e' stroke-width='1'/>` +
+    `<circle cx='10' cy='110' r='3' fill='#d9a441' stroke='#5a340e' stroke-width='1'/>` +
+    `<circle cx='150' cy='110' r='3' fill='#d9a441' stroke='#5a340e' stroke-width='1'/>` +
     `</svg>`,
 );
 
-// Issue #203 sixth pass: gold plate texture for the game board cells
+// Issue #216: parchment plate texture for the game board cells
 // (the DOM surface painted with blockFill). Every cell is a small
-// beveled gold plate; the dark outline between cells forms the grooves
+// parchment plate; the dark outline between cells forms the grooves
 // of the reference grid.
 export const warcraftBlockTexture = svgUri(
   `<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'>` +
     `<defs>` +
     `<linearGradient id='plate' x1='0' y1='0' x2='0' y2='1'>` +
-    `<stop offset='0' stop-color='#e6c377'/><stop offset='0.25' stop-color='#d4ad5c'/><stop offset='0.6' stop-color='#c9a25a'/><stop offset='1' stop-color='#a37a33'/>` +
+    `<stop offset='0' stop-color='#e3c084'/><stop offset='0.6' stop-color='#d8b06c'/><stop offset='1' stop-color='#cfa562'/>` +
     `</linearGradient>` +
-    `<filter id='grain'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' seed='3'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 0.9 0 0 0 0 0.6 0 0 0 0.08 0'/></filter>` +
+    `<filter id='grain'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' seed='3'/><feColorMatrix values='0 0 0 0 0.85 0 0 0 0 0.68 0 0 0 0 0.38 0 0 0 0.08 0'/></filter>` +
     `</defs>` +
     `<rect width='40' height='40' fill='url(#plate)'/>` +
     `<rect width='40' height='40' filter='url(#grain)'/>` +
     // dark groove outline around every plate
-    `<rect x='1' y='1' width='38' height='38' fill='none' stroke='#241503' stroke-width='2'/>` +
+    `<rect x='1' y='1' width='38' height='38' fill='none' stroke='#3a2008' stroke-width='2'/>` +
     // specular top edge and bottom shade of the bevel
     `<rect x='3' y='2' width='34' height='3' fill='#f2dc9a' opacity='0.7'/>` +
     `<rect x='3' y='34' width='34' height='4' fill='#6a4c1a' opacity='0.7'/>` +
     `</svg>`,
 );
 
-// Issue #203 fourth pass: ornamental carved-wood frame used as a CSS
-// border-image around panels — dark timber with gold trim and a bronze
-// medallion pinned in every corner, like the reference screenshot.
+// Issue #216: ornamental carved-wood frame used as a CSS border-image
+// around the movable panels — dark timber with gold trim, a bronze
+// medallion pinned in every corner and rivets on every edge.
 export const warcraftFrameTexture = svgUri(
   `<svg xmlns='http://www.w3.org/2000/svg' width='72' height='72'>` +
-    `<rect width='72' height='72' fill='#3a2410'/>` +
+    `<rect width='72' height='72' fill='#3a2412'/>` +
     `<rect width='72' height='72' fill='none' stroke='#1a0e04' stroke-width='2'/>` +
     // gold trim lines framing the panel interior
     `<rect x='14' y='14' width='44' height='44' fill='none' stroke='#d9a441' stroke-width='2'/>` +
@@ -304,33 +382,40 @@ export const warcraftFrameTexture = svgUri(
     `<circle cx='60' cy='12' r='3' fill='#f2cf7a'/>` +
     `<circle cx='12' cy='60' r='3' fill='#f2cf7a'/>` +
     `<circle cx='60' cy='60' r='3' fill='#f2cf7a'/>` +
+    // gold rivets on every edge midpoint
+    `<circle cx='36' cy='10' r='2.5' fill='#e0b45c' stroke='#5a340e' stroke-width='1'/>` +
+    `<circle cx='36' cy='62' r='2.5' fill='#e0b45c' stroke='#5a340e' stroke-width='1'/>` +
+    `<circle cx='10' cy='36' r='2.5' fill='#e0b45c' stroke='#5a340e' stroke-width='1'/>` +
+    `<circle cx='62' cy='36' r='2.5' fill='#e0b45c' stroke='#5a340e' stroke-width='1'/>` +
     `</svg>`,
 );
 
 export const warcraftTheme: Theme = {
   name: 'warcraft',
-  // Sixth pass (issue #203): near-black navy surround, gold plates.
-  canvasBg: '#181a20',
-  gridLine: '#262019',
-  blockFill: '#c9a25a',
+  // Issue #216 rework: warm parchment field inside an ornate frame,
+  // near-black navy surround, carved wood panels, leather/wood
+  // buttons with gold borders, parchment/gold nodes with dark ink.
+  canvasBg: '#d4a767',
+  gridLine: '#c29a5e',
+  blockFill: '#e0b97b',
   blockStroke: '#3a2008',
-  blockText: '#2b1908',
-  selection: '#ffe08a',
-  arrow: '#c8a050',
-  arrowSelected: '#ffd76b',
-  runHighlight: '#4a7a2a',
-  panelBg: '#1c1410',
-  panelShadow: 'rgba(0,0,0,0.8)',
-  buttonBg: '#c79f3c',
-  buttonBorder: '#3a2008',
-  buttonText: '#241505',
-  buttonTextDisabled: '#7a6540',
-  buttonBgDisabled: '#8a6a30',
-  deleteButton: '#a02010',
-  editButton: '#e8c040',
+  blockText: '#3a2410',
+  selection: '#b86210',
+  arrow: '#4a2c10',
+  arrowSelected: '#b86210',
+  runHighlight: '#3e7a1e',
+  panelBg: '#31200f',
+  panelShadow: 'rgba(0,0,0,0.75)',
+  buttonBg: '#5a3a1c',
+  buttonBorder: '#b8862e',
+  buttonText: '#f0dca8',
+  buttonTextDisabled: '#8a7450',
+  buttonBgDisabled: '#3a2812',
+  deleteButton: '#a03020',
+  editButton: '#c9971f',
   addButton: '#4a7a2a',
-  inputBg: '#1c1206',
-  inputText: '#e8d9a8',
+  inputBg: '#241708',
+  inputText: '#f0dca8',
   divider: '#4a3420',
   fontFamily: 'Georgia, "Times New Roman", serif',
   panelBorder: '#d9a441',
@@ -343,12 +428,27 @@ export const warcraftTheme: Theme = {
   panelTexture: warcraftPanelTexture,
   buttonTexture: warcraftButtonTexture,
   blockTexture: warcraftBlockTexture,
+  // subtle parchment bevel for rectangular/diamond/io nodes
   blockGradientStops: [
-    [0, '#e2c06a'],
-    [0.55, '#c9a25a'],
-    [1, '#9a7430'],
+    [0, '#ecd8a4'],
+    [0.5, '#e0bb80'],
+    [1, '#d3a86a'],
   ],
   panelFrameTexture: warcraftFrameTexture,
+  // Issue #216: framed canvas + node materials + connector styling
+  canvasFrameTexture: warcraftCanvasFrameTexture,
+  canvasSurroundBg: '#14161d',
+  startGradientStops: [
+    [0, '#f6dd96'],
+    [0.5, '#e8c476'],
+    [1, '#c69a48'],
+  ],
+  conditionStroke: '#241405',
+  blockInnerBorder: '#8a6a30',
+  blockShadowColor: 'rgba(58,32,8,0.45)',
+  blockShadowBlur: 6,
+  arrowStrokeWidth: 3,
+  arrowPointerSize: 12,
 };
 
 // Classic fantasy strategy aesthetic: parchment, stone, wood, frames.

@@ -102,7 +102,7 @@ describe('warcraft framed canvas (issue #216)', () => {
     const { container } = render(<Canvas />);
     const root = container.firstElementChild as HTMLElement;
     const theme = getTheme('warcraft');
-    expect(root.style.background).toBe(rgb(theme.canvasSurroundBg!));
+    expect(root.style.backgroundColor).toBe(rgb(theme.canvasSurroundBg!));
     expect(root.style.backgroundImage).toBe('');
   });
 
@@ -112,6 +112,6 @@ describe('warcraft framed canvas (issue #216)', () => {
     const root = document.querySelector('div[style]');
     expect(root).toBeTruthy();
     const theme = getTheme('modern-dark');
-    expect((root as HTMLElement).style.background).toBe(rgb(theme.canvasBg));
+    expect((root as HTMLElement).style.backgroundColor).toBe(rgb(theme.canvasBg));
   });
 });
